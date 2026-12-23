@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#f0ece7">
+<title>今天读什么</title>
+<!-- 社交分享预览：把下面的 YOUR-DOMAIN 换成你的 GitHub Pages 或自定义域名 -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="今天读什么 · 我的阅读书房">
+<meta property="og:description" content="按胃口、季节和心情，抽一本今天恰好想读的书。慢慢读，读久一点。">
+<meta property="og:image" content="https://YOUR-DOMAIN/assets/share_card.png">
+<meta property="og:image:width" content="500">
+<meta property="og:image:height" content="500">
+<meta property="og:image:type" content="image/png">
+<meta property="og:url" content="https://YOUR-DOMAIN/">
+<link rel="canonical" href="https://YOUR-DOMAIN/">
+<link rel="icon" type="image/png" href="assets/paw_seal.png">
+<link rel="apple-touch-icon" href="assets/paw_ink.png">
+<meta property="og:site_name" content="今天读什么">
+<meta name="description" content="一个安静的阅读书房：书架、已读回顾、阅读足迹与四季主题。">
+<link rel="stylesheet" href="theme.css?v=20261223f">
+    <link rel="stylesheet" href="app.css?v=20261223f">
+<style>
+/* 手绘主题补强：只作用于 body.hand，常规版不受影响 */
+body.hand .room-hd{border:2px solid var(--hc2)!important;border-radius:26px 12px 30px 16px / 16px 28px 12px 25px!important;box-shadow:none!important}
+
+body.hand .room.open .room-hd{border-radius:26px 12px 30px 16px / 16px 28px 12px 25px!important;box-shadow:none!important}
+
+body.hand .bk2-head{border:2px solid var(--hc2)!important;border-radius:32px 16px 28px 20px / 20px 30px 16px 28px!important;box-shadow:none!important}
+
+body.hand .bk2-rankline{align-items:center}
+
+body.hand .bk2-lv{border:0!important;border-radius:14px 6px 16px 8px / 8px 15px 6px 13px!important;transform:rotate(-2deg);line-height:1.3;padding:4px 7px 2px!important;display:inline-flex;align-items:center;justify-content:center}
+
+body.hand .bk2-arrow{font-family:var(--font-title)!important;font-weight:400;font-size:24px!important;transform:translateY(-50%) rotate(-3deg)}
+
+body.hand .bk2-cat,body.hand .bk2-cat-txt{border-radius:48% 52% 46% 54% / 54% 46% 52% 48%!important;box-shadow:none!important}
+
+body.hand .bk2-cat-txt{border:2px solid color-mix(in srgb,var(--ink2) 70%,var(--bk-ring))!important;transform:rotate(-2deg)}
+
+body.hand .draw-btn{border:0!important;border-radius:26px 18px 28px 17px / 18px 27px 16px 26px!important;box-shadow:none!important;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 88%,var(--hand-paper)),var(--accent-d))!important;transform:rotate(-.35deg)}
+
+body.hand .draw-btn::after{display:none!important}
+
+body.hand.drawer-mode .all-panel{box-shadow:none!important}
+
+body.hand .chip{box-shadow:none!important}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* 封面卡在手绘主题下也换成纸框，去掉外框和阴影 */
+body.hand #monPanel .mon-shelf.cover-shelf{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+
+body.hand .mbook.card{background:var(--hand-paper)!important;border:1.4px solid var(--hc2)!important;border-radius:16px 9px 17px 11px / 11px 16px 9px 15px!important;box-shadow:none!important}
+
+body.hand .mbook-cover-wrap,body.hand .mbook.card .mbook-cover,body.hand .mbook.card .txtcover.tc-mbook{border-radius:14px 8px 15px 9px / 9px 14px 8px 13px!important}
+
+body.hand .mb-done,body.hand .mb-state{background:var(--hand-paper)!important;border:1px solid var(--hc2)!important;box-shadow:none!important}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* R48 顶部信息区减线：KPI 去竖线/底线，书架去内外框，靠留白分层 */
+.kpi-hero{border-bottom:0!important;padding-bottom:18px!important;gap:28px!important}
+
+.kh-right{border-left:0!important;padding-left:0!important;gap:8px!important}
+
+body.hand .kh-right::before,body.hand .kpi-hero::after{display:none!important}
+
+.stats-board .hero-chart{margin-bottom:18px}
+
+.shelf-plain{margin-top:20px}
+
+.shelf-plain .sb-hd{margin-bottom:14px}
+
+.shelf-plain .shelf-label{font-size:15px;color:var(--ink);font-weight:600;letter-spacing:.5px}
+
+.shelf-plain .rc-total{background:transparent!important;border:0!important;border-radius:0!important;padding:0!important;box-shadow:none!important}
+
+body.hand .shelf-plain .rc-total{border:0!important;background:transparent!important;border-radius:0!important;box-shadow:none!important}
+
+.shelf-plain .rc-big b,.shelf-plain .rc-rate b{font-size:28px}
+
+
+/* ===== R49 改良版：统一框语言，去掉框中框 =====
+   规则：数字块裸放；只有真正画图的卡片才给一张"画布"，且所有画布长得一样 */
+/* 1) 常规版：所有洞察卡统一浅描边 + 同一圆角 + 无阴影 */
+body:not(.hand) .sb-card,body:not(.hand) .ins-card{
+  border:.5px solid var(--line)!important;border-radius:12px!important;box-shadow:none!important
+}
+
+/* 2) 去框中框：阅读速度卡内 4 个小格不再各带方框，靠留白分组 */
+.ap-cell{border:0!important;background:transparent!important;box-shadow:none!important}
+
+/* 3) 去掉「书架上还有407本」那行孤立的上边框 */
+.sp-shelf{border-top:0!important}
+
+/* 手绘版：外框保持手绘质感，同步去框中框与孤立上边框 */
+body.hand .ap-cell{border:0!important;background:transparent!important;box-shadow:none!important}
+
+
+/* ===== R50：两块数据卡恢复外大框；阅读速度→洞察、四季→足迹 ===== */
+/* 1) 顶部两块数据卡恢复外层大框（里面小框继续不要） */
+#sbKpis{
+  background:color-mix(in srgb, var(--accent) 7%, var(--card));border:1px solid #b9c4cf;border-radius:12px;
+  padding:16px 18px;box-shadow:none
+}
+
+.shelf-plain{
+  background:var(--card);border:1px solid #b9c4cf;border-radius:12px;
+  padding:16px 18px;box-shadow:none
+}
+
+.kpi-hero{padding-bottom:12px!important;border-bottom:0!important}
+
+.shelf-plain{margin-top:14px}
+
+body.hand #sbKpis,body.hand .shelf-plain{
+  border:1.5px solid var(--hc2);border-radius:var(--hand-page-r);background:color-mix(in srgb,var(--hc1) 42%,var(--hand-paper));box-shadow:none
+}
+
+/* 12-15：294 小时与书架完成度都用纯白底；深色主题保留原纸色 */
+body:not(.dark) #sbKpis,body:not(.dark) .shelf-plain{background:#fff!important}
+
+/* 分析页 03 章外框已经是那张纸卡，里面这层 .shelf-plain 只做内容、不再画第二个框 */
+#yslide-03 .yslide-view .shelf-plain{
+  border:0!important;background:transparent!important;border-radius:0!important;padding:0!important;box-shadow:none!important;margin-top:0!important
+}
+/* 12-23：03 章顶部留白与下方「书架的主题版图」卡片内边距对齐 */
+#yslide-03 .yslide-view{padding-top:14px}
+
+/* 2) 阅读速度卡从足迹移到洞察栏宿主；初始随洞察栏隐藏 */
+/* 12-14 合并：阅读速度卡随两栏平铺常显 */
+#speedCardSlot{display:block}
+
+
+/* ===== 12-13 新增：四胃口定位图（气泡）· 现有图一张不动，仅新增一张 ===== */
+/* 12-17 用户要求去掉常规气泡图外框（原硬编码 #b9c4cf 边线），融入外层卡片，仅手绘模式保留自己的边 */
+#appBubbleCard{
+  background:transparent;
+  border:0;border-radius:12px;padding:16px 18px;box-shadow:none;
+  margin-top:14px
+}
+
+body.hand #appBubbleCard{
+  border:1.5px solid var(--hc2);border-radius:var(--hand-page-r);
+  background:var(--paper);box-shadow:none
+}
+
+#appBubble{position:relative;display:block;width:100%;max-width:560px;margin:2px auto 0}
+
+#appBubble svg{display:block;width:100%;height:auto}
+
+#appBubble .ab-bub{cursor:pointer}
+
+#appBubble .ab-bub:focus{outline:none}
+
+#appBubble .ab-bub:focus-visible circle:last-of-type{stroke-width:2.6}
+
+#appBubbleNote{font-size:12px;color:var(--faint);line-height:1.6;margin:8px 2px 0;text-align:center}
+
+/* 点击泡泡弹出的小气泡框 */
+.ab-tip{
+  position:absolute;z-index:5;left:0;top:0;pointer-events:none;
+  display:flex;flex-direction:column;gap:2px;white-space:nowrap;
+  padding:9px 13px;border-radius:12px;border:1px solid var(--line);
+  background:var(--card);box-shadow:var(--sh2);
+  font-size:12px;line-height:1.45;color:var(--ink2);
+  transform:translate(-50%,calc(-100% - 12px));opacity:0;visibility:hidden;
+  transition:opacity .14s,transform .14s
+}
+
+.ab-tip.on{opacity:1;visibility:visible;transform:translate(-50%,calc(-100% - 12px))}
+
+.ab-tip::after{content:"";position:absolute;left:50%;bottom:-6px;width:10px;height:10px;
+  background:var(--card);border-right:1px solid var(--line);border-bottom:1px solid var(--line);
+  transform:translateX(-50%) rotate(45deg)}
+
+.ab-tip b{font-size:13.5px;color:var(--ink);font-weight:700}
+
+.ab-tip em{font-style:normal;color:var(--ink);font-weight:700}
+
+/* 边缘避让：泡靠右/靠左时框跟着平移，靠顶时翻到泡下方 */
+.ab-tip.right{transform:translate(calc(-100% + 14px),calc(-100% - 12px))}
+
+.ab-tip.right.on{transform:translate(calc(-100% + 14px),calc(-100% - 12px))}
+
+.ab-tip.right::after{left:auto;right:9px}
+
+.ab-tip.left{transform:translate(-14px,calc(-100% - 12px))}
+
+.ab-tip.left.on{transform:translate(-14px,calc(-100% - 12px))}
+
+.ab-tip.left::after{left:9px}
+
+.ab-tip.below,.ab-tip.below.on{transform:translate(-50%,14px)}
+
+.ab-tip.below::after{bottom:auto;top:-6px;border:0;border-left:1px solid var(--line);border-top:1px solid var(--line)}
+
+.ab-tip.below.right,.ab-tip.below.right.on{transform:translate(calc(-100% + 14px),14px)}
+
+.ab-tip.below.left,.ab-tip.below.left.on{transform:translate(-14px,14px)}
+
+body.hand .ab-tip{border-radius:var(--hand-page-r);font-family:var(--hand-font,inherit)}
+
+/* 手绘版 MC 挂载时会在宿主后另插一条 note，与本卡说明重复，隐藏它、保留本卡说明 */
+#appBubbleCard > .mc-note.mc-hnote{display:none!important}
+
+
+/* ===== 12-13 外观审查落地 ===== */
+/* 1) 对比度：中性深灰，任何季节都不发黄 */
+body:not(.dark){--faint:#5f666b!important;--ink2:#4f565b!important}
+
+/* 2) 手绘 SVG 里写死的暖褐注释/图例文字 → 中性灰（只命中 text，不动色块与数据填充） */
+body.hand svg text[fill="#8a8174"],
+body.hand svg text[fill="#8a7a66"],
+body.hand svg text[fill="#6f5f4b"],
+body.hand svg text[fill="#a99d8a"],
+body.hand svg text[fill="#b08b45"],
+body.hand svg text[fill="#c0994e"]{fill:#666b70!important}
+
+/* 3) 一眼总览摘要条：数字用正文深色，非黄褐 */
+.glance{margin:8px 0 18px;padding:0;border-radius:0;background:transparent;border:0;
+  font-size:13.5px;line-height:1.7;color:var(--ink2)}
+
+.glance b{font-size:17px;color:var(--ink);font-variant-numeric:tabular-nums;font-weight:700}
+
+body.hand .glance{border:0!important;background:transparent!important;padding:0!important}
+
+/* 4) 章节标题略强化 */
+#sec-map .rpt-chap{margin-top:30px}
+/* 12-23b 吸顶态必须清掉 30px 上外边距，否则 fixed 标题比吸顶线低 30px，切章时会顶一下 */
+#sec-map .rpt-chap.chap-stuck{margin:0}
+
+#sec-map .rpt-chap .no{width:32px;height:32px;border-radius:9px}
+
+/* 12-22 统一排版：章标题走全局 --t1，与全站同级标题一致 */
+#sec-map .rpt-chap .tt{font-size:var(--t1);line-height:var(--t1-lh);font-weight:var(--t1-w)}</style>
+</head>
+<body>
+<div class="app">
+  <div class="navbar" id="navbar">
+  <div class="nav">
+    <div class="brand" id="brandHome" onclick="switchTab('home')" title="回到首页" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchTab('home')}">
+      <button class="avatar" id="avatarBtn" onclick="openSideDrawer(event)" title="打开分区抽屉" aria-label="打开分区抽屉"><img data-cat-img="avatar" src="assets/cat/cat_stand_autumn.webp" alt="小八"></button>
+      <span class="bt">今天读什么</span>
+    </div>
+    <div class="nav-updated" title="数据最近更新时间"><span class="u-dot"></span><span class="nu-label">最近更新 </span><span id="updated">—</span></div>
+    <div class="nav-tools">
+      <label class="search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="搜书名 / 作者" autocomplete="off">
+      </label>
+    </div>
+  </div>
+  <div class="tabs">
+    <div class="tab on" data-tab="pick">选书</div>
+    <div class="tab" data-tab="path">导读</div>
+    <div class="tab" data-tab="cal">日历</div>
+    <div class="tab" data-tab="map">足迹</div>
+    <div class="tab" data-tab="achieve">成就<span class="tab-paw" aria-hidden="true">🐾</span></div>
+  </div>
+  </div>
+
+  <div class="page">
+    <!-- 首页 封面目录 -->
+    <section class="sec on" id="sec-home">
+      <div class="cover-hero">
+        <div class="ch-deco"><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="season-fx" id="seasonFx"></div>
+        <div class="ch-toprow"><div class="ch-season" id="homeSeason">此刻 秋季 🍂</div><div class="ch-greet" id="chGreet"></div></div>
+        <div class="ch-title">今天读什么</div>
+        <div class="ch-sub">属于自己的小小书房。<br>翻一本书，记一段路，把读过的日子慢慢攒起来。</div>
+        <div class="ch-stats">
+          <div class="ch-stat" title="书架中的藏书总数（不含赠送书籍）"><b id="hsBooks">—</b><span>本藏书</span></div>
+          <div class="ch-stat" title="标记为已读完的书籍数量"><b id="hsRead">—</b><span>本已读</span></div>
+          <div class="ch-stat" title="全年累计阅读时长，按微信读书每日记录统计"><b id="hsHours">—</b><span id="hsHoursUnit">小时阅读</span></div>
+        </div>
+        <div class="ch-epigraph" id="statEpi"></div>
+        <div class="home-now" id="homeNow"></div>
+      </div>
+
+      <div class="home-foot">最近更新 <span id="homeUpdated">—</span><br>慢慢读，读久一点</div>
+    </section>
+
+    <!-- 选书区 -->
+    <section class="sec" id="sec-pick">
+      
+      <div class="hero-row"><span class="title">今天读什么</span><span class="hero-badge" id="badge">全季</span></div>
+      <div class="hero-sub">按胃口与季节，抽一本今天想读的 <span class="guide-link" onclick="openGuide()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openGuide()}">「胃口」怎么分？</span></div>
+      <div class="cols">
+        <div class="left">
+          <div class="filters">
+            <div class="frow"><span class="flabel">胃口</span><div class="chips" id="g"></div></div>
+            <div class="frow"><span class="flabel">季节</span><div class="chips" id="s"></div></div>
+            <div class="frow"><span class="flabel">状态</span><div class="chips" id="t"></div></div>
+          </div>
+          <div class="result-bar"><span class="result-count">筛出 <span class="num" id="cnt">0</span> 本</span><span class="hidden-hint" id="hiddenHint"></span><span class="reset" onclick="reset()">重置</span></div>
+        </div>
+        <div class="shelf">
+          <div class="draw-bar"><div class="draw-btn" id="drawbtn" onclick="draw()" role="button" tabindex="0" aria-label="抽一本"><span class="draw-ic">✦</span><span class="draw-txt">抽一本</span></div></div>
+          <div class="sr-live" id="drawLive" aria-live="polite" aria-atomic="true"></div>
+          <div class="shelf-hd"><span class="shelf-viewall" onclick="viewAllBooks()">查看全部 ›</span></div>
+          <div class="cf-stage" id="cfStage"></div>
+          <div class="all-panel" id="allPanel"><div class="all-inner">
+            <div class="drawer-hd" id="drawerHd"><span class="drawer-grab"></span><span class="drawer-hdrow"><span class="drawer-title" id="drawerTitle">全部书架</span></span><span class="drawer-close" role="button" tabindex="0" aria-label="关闭书架抽屉" onclick="viewAllBooks()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();viewAllBooks()}">✕</span></div>
+            <div class="cat-jump" id="catJump"></div>
+            <div class="grid" id="grid"></div>
+            <div class="all-textgrid nd-rest-grid" id="allTextGrid"></div>
+          </div></div>
+          <div class="drawer-mask" id="drawerMask" onclick="viewAllBooks()"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 足迹：书架、地图、年度与月度 -->
+    <section class="sec" id="sec-map">
+      <div class="hero-row"><span class="title">这一年的阅读</span><div class="ymini" id="mmini" onclick="toggleMonthYearMenu(event)"><span id="mminiTxt">年份</span><svg class="ych" viewBox="0 0 10 6" width="8" height="5"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="ymenu" id="mmenu"></div></div>
+      <div class="hero-sub">书架、地图、年度与月度 · 按年份翻看</div>
+
+      <!-- 12-14 足迹+洞察合并为一页：去掉分段控件，两栏内容平铺 -->
+
+      <div class="glance" id="glanceBar">这一年，你读完 <b>40</b> 本 · 共 <b>294</b> 小时 · 书架完成 <b>8.9%</b></div>
+
+      <!-- 12-16 用户要求：去掉分析页章节目录条（横滑标题）与细进度线 -->
+
+      <div id="yearBlock">
+      <div class="rpt-chap" id="annualHead"><span class="no">01</span><span class="tt" id="annualHeadTxt">这一年的刻度</span><span class="rule"></span>
+        <div class="ysbar" data-ch="01" data-pane="0"><span class="ysb-thumb"></span><span class="ysb-tab on" data-p="0" onclick="ysGo('01',0)">全部</span><span class="ysb-tab" data-p="1" onclick="ysGo('01',1,event)"><span class="ysb-y">年份</span><span class="ysb-caret"> ▾</span></span><div class="ysb-menu" id="ysbmenu-01"></div></div>
+      </div>
+      <div class="stats-board" id="statsBoard">
+        <div class="sb-kpis" id="sbKpis"></div>
+        <div class="yslide" id="yslide-01" data-pane="0" data-ch="01"><div class="yslide-view"><div class="yslide-pane">
+        <div class="sb-card wide hero-chart">
+          <div class="sb-hd"><span class="sb-t" id="hoursTitle">逐月的阅读节奏</span></div>
+          <div class="rhythm-note" id="rhythmNote"></div>
+          <div class="rung-chart" id="hoursChart"></div>
+          <div class="rung-legend" id="rungLegend"><span><i class="s-zhu"></i>主食</span><span><i class="s-cai"></i>菜肴</span><span><i class="s-tian"></i>甜点</span><span><i class="s-jiu"></i>酒饮</span></div>
+        </div>
+        <div class="sb-card wide heat-card">
+          <div class="sb-hd"><span class="sb-t" id="calTitle">阅读留下的痕迹</span></div>
+          <div class="cal-legend"><span>少</span><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>多</span><span class="cal-tip">左右滑动 · 每格一天</span></div>
+          <!-- 12-05 交接包版：365 日日历的星期标签由这行完整七行标签提供；全部模式由 JS 隐藏 -->
+          <div class="heat-wrap">
+            <div class="heat-wd"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+            <div class="year-heat" id="monthCals"></div>
+          </div>
+        </div>
+        </div></div>
+      </div>
+      </div>
+      </div>
+
+      <!-- 12-14 按卡重组：02 你的阅读口味 = 四胃口气泡（四季卡 12-14 删除：仅半年数据、春夏秋冬缺两季） -->
+      <div class="rpt-chap" id="ins-chap-season"><span class="no">02</span><span class="tt">你的阅读口味</span><span class="rule"></span>
+        <div class="ysbar" data-ch="02" data-pane="0"><span class="ysb-thumb"></span><span class="ysb-tab on" data-p="0" onclick="ysGo('02',0)">全部</span><span class="ysb-tab" data-p="1" onclick="ysGo('02',1,event)"><span class="ysb-y">年份</span><span class="ysb-caret"> ▾</span></span><div class="ysb-menu" id="ysbmenu-02"></div></div>
+      </div>
+      <!-- 12-14 双屏：左=四胃口气泡总账（写死口径）；右=该年每本书厚薄快慢散点（按 BOOK_FINISH 过滤） -->
+      <div class="yslide" id="yslide-02" data-pane="0" data-ch="02"><div class="yslide-view"><div class="yslide-pane">
+        <!-- 左屏：全部 · 四胃口定位图（气泡） -->
+        <div class="ys-only-all">
+          <div class="sb-card wide" id="appBubbleCard">
+            <div class="sb-hd"><span class="sb-t" id="appBubbleTitle">读得多，还是读得久</span></div>
+            <div id="appBubble"></div>
+            <div id="appBubbleNote"></div>
+          </div>
+        </div>
+        <!-- 右屏：年份 · 厚薄快慢坐标 -->
+        <div class="ys-only-year" id="tasteSlot"></div>
+      </div></div>
+      </div>
+      <!-- 评分光谱：12-17 从 03 章挪到「阅读口味」 -->
+      <div class="ins-bento" id="scoreCardSlot"></div>
+
+      <!-- 12-17 按卡重组：03 架上与心上 —— 左屏书堆（书架完成度），右屏当年同心圆；主题版图紧接书架完成度 -->
+      <div id="yrPaneRead">
+      <div class="rpt-chap" id="chap-c4"><span class="no">03</span><span class="tt">架上与心上</span><span class="rule"></span>
+        <div class="ysbar" data-ch="03" data-pane="0"><span class="ysb-thumb"></span><span class="ysb-tab on" data-p="0" onclick="ysGo('03',0)">全部</span><span class="ysb-tab" data-p="1" onclick="ysGo('03',1,event)"><span class="ysb-y">年份</span><span class="ysb-caret"> ▾</span></span><div class="ysb-menu" id="ysbmenu-03"></div></div>
+      </div>
+      <div class="yslide" id="yslide-03" data-pane="0" data-ch="03"><div class="yslide-view"><div class="yslide-pane">
+        <div class="ys-only-all">
+          <div class="shelf-plain">
+            <div class="sb-hd"><span class="sb-t shelf-label">书架完成度</span></div>
+            <div class="readcards">
+              <div class="rc-total">
+                <div class="rc-total-top">
+                  <div class="rc-hero"><b id="rcPct">—</b><span class="rc-hero-sub">读完 <b id="rcRead">—</b> / <b id="rcShelf">—</b> 本</span></div>
+                </div>
+                <div class="rc-grid-wrap" id="rcGridWrap"></div>
+              </div>
+              <div class="rc-cap" id="rcCap"></div>
+            </div>
+          </div>
+        </div>
+        <div class="ys-only-year">
+          <div class="sb-card wide insight-ring" id="ringCard">
+            <div class="sb-hd"><span class="sb-t" id="ringTitle">这一年的书，围成了一圈</span><span class="sb-sub" style="font-size:10px;color:var(--faint);font-weight:400">每年一图 · 按住可转</span></div>
+            <div class="ring-cloud" id="ringCloud"></div>
+          </div>
+        </div>
+      </div></div>
+      </div>
+      <!-- 书架的主题版图：12-17 从评价卡挪来，紧接书架完成度，切全部/年份都固定显示 -->
+      <div class="ins-bento" id="readExtraCards"></div>
+      </div>
+
+      <!-- 洞察并入足迹（12-14 按卡重组：6 章由 renderInsights 按新顺序生成） -->
+      <div id="yrPaneInsight"></div>
+    </section>
+
+    <!-- 日历专题：一天读了哪几本（原足迹页 05 章迁出）+ 一月一月翻过去（原足迹页月度章迁入） -->
+    <section class="sec" id="sec-cal">
+      <div class="hero-row"><span class="title">读过的日子</span></div>
+      <div class="hero-sub">一天读了哪几本 · 一月一月翻过去</div>
+      <div class="rpt-chap" id="chap-readcal"><span class="no">01</span><span class="tt">一天读了哪几本</span><span class="rule"></span></div>
+      <div class="sb-card wide readcal-card">
+        <div class="sb-hd"><span class="rc-stat" id="rcStat"></span></div>
+        <div class="rc-toolbar">
+          <div class="rc-nav">
+            <div class="rc-ym-wrap">
+              <span class="rc-ym" id="rcYm" role="button" tabindex="0" title="点这里快速选月份"></span>
+              <div class="rc-months" id="rcMonths"></div>
+            </div>
+            <button type="button" class="rc-today" id="rcToday" title="回到当前月份">本月</button>
+          </div>
+          <details class="rc-filter" id="rcFilter">
+            <summary>筛选 <span id="rcFilterCnt">全</span> <i>▾</i></summary>
+            <div class="rc-filter-pop">
+              <label><input type="checkbox" data-cat="__all" checked><span>全部</span></label>
+              <label><input type="checkbox" data-cat="主食" checked><span><i class="s-zhu"></i>主食</span></label>
+              <label><input type="checkbox" data-cat="菜肴" checked><span><i class="s-cai"></i>菜肴</span></label>
+              <label><input type="checkbox" data-cat="甜点" checked><span><i class="s-tian"></i>甜点</span></label>
+              <label><input type="checkbox" data-cat="酒饮" checked><span><i class="s-jiu"></i>酒饮</span></label>
+              <label><input type="checkbox" data-cat="听书" checked><span><i class="s-audio"></i>听书</span></label>
+            </div>
+          </details>
+        </div>
+        <div class="rc-wd"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+        <div class="rc-grid" id="readCal"></div>
+        <div class="rc-legend"><span><i class="s-zhu"></i>主食</span><span><i class="s-cai"></i>菜肴</span><span><i class="s-tian"></i>甜点</span><span><i class="s-jiu"></i>酒饮</span><span><i class="s-audio"></i>听书</span></div>
+        <div class="rc-bookmask" id="rcBookMask" onclick="closeRcBook(event)"><div class="rc-bookcard" id="rcBookCard" onclick="event.stopPropagation()"></div></div>
+      </div>
+
+      <div class="rpt-chap" id="chap-month"><span class="no">02</span><span class="tt">这个月的书</span><span class="rule"></span></div>
+      <div id="monPanel"></div>
+      <div id="monYearEmpty" class="yr-empty" style="display:none"><div class="e1">2027 年还没有阅读记录</div><div class="e2">等日子攒够了，这里会一年年填满</div></div>
+    </section>
+
+    <!-- 洞察：书堆、性格、批注与同心圆 -->
+    <!-- 成就 -->
+    <section class="sec" id="sec-achieve">
+      <div class="hero-row"><span class="title">阅读护照</span></div>
+      <div class="hero-sub">书架本数 · 国家足迹 · 划线条数</div>
+
+      <div class="ach-book" id="achRank"></div>
+
+      <!-- 猫头鹰棚屋：各国明信片按真实抵达日期串成一条时间轴 -->
+      <section class="room" id="owlery">
+        <header class="room-hd" role="button" tabindex="0" aria-expanded="false" onclick="toggleRoom('owlery')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleRoom('owlery')}">
+          <span class="room-em">🦉</span>
+          <div class="room-tt"><h2>猫头鹰棚屋</h2><p>猫头鹰刚歇下翅膀，别忘了给点小零食当报酬</p></div>
+          <span class="room-count" id="owleryCount"></span>
+          <span class="room-fold" aria-hidden="true">▾</span>
+        </header>
+        <div class="room-body">
+          <div class="tl-filter" id="owleryFilter" role="group" aria-label="按国家筛选明信片"></div>
+          <div class="tl tl-owl" id="owleryTl"></div>
+          <div class="room-end" id="owleryEnd"></div>
+        </div>
+      </section>
+
+      <!-- 奖杯陈列室：各章成就按真实达成日期串成一条时间轴 -->
+      <section class="room" id="trophy">
+        <header class="room-hd" role="button" tabindex="0" aria-expanded="false" onclick="toggleRoom('trophy')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleRoom('trophy')}">
+          <span class="room-em">🏆</span>
+          <div class="room-tt"><h2>奖杯陈列室</h2><p>每一只奖杯都要擦得亮亮的，不许用魔杖偷懒</p></div>
+          <span class="room-count" id="trophyCount"></span>
+          <span class="room-fold" aria-hidden="true">▾</span>
+        </header>
+        <div class="room-body">
+          <div class="tl-filter" id="trophyFilter" role="group" aria-label="按章节筛选成就"></div>
+          <div class="tl-filter tl-subfilter" id="trophySubFilter" role="group" aria-label="按二级分类筛选成就" hidden></div>
+          <div class="tl tl-k" id="trophyTl"></div>
+          <div class="room-end" id="trophyEnd"></div>
+        </div>
+      </section>
+
+      <div class="ach-foot" id="achFoot"></div>
+
+      <div class="ac-modal" id="achLineModal" role="dialog" aria-modal="true" aria-label="成就详情" onclick="if(event.target===this)closeAchLine()">
+        <div class="ac-sheet">
+          <button class="ac-close" type="button" onclick="closeAchLine()" aria-label="关闭详情">×</button>
+          <div id="achLineBody"></div>
+        </div>
+      </div>
+      <div class="pc-viewer" id="postcardViewer" role="dialog" aria-modal="true" aria-label="放大明信片" onclick="if(event.target===this)closePostcard()">
+        <div class="pc-card">
+          <button class="pc-close" type="button" onclick="closePostcard()" aria-label="关闭放大图">×</button>
+          <div class="pc-frame">
+            <img class="pc-img" id="postcardImg" alt="明信片放大图，点击明信片后显示" data-empty="1" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
+          </div>
+          <div class="pc-stamp" id="postcardStamp"><svg class="pc-arc" viewBox="0 0 76 76" aria-hidden="true"><defs><path id="pcArcPath" d="M11.5 38A26.5 26.5 0 0 1 64.5 38"/></defs><text><textPath href="#pcArcPath" startOffset="50%" text-anchor="middle">READER · CAT</textPath></text></svg><img class="pc-paw" src="assets/paw_seal.png" alt=""><b id="postcardStampName"></b></div>
+          <div class="pc-meta"><span class="pc-title" id="postcardTitle"></span><span class="pc-sub" id="postcardSub"></span></div>
+          <div class="pc-line" id="postcardLine"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 推荐阅读区 -->
+    <section class="sec" id="sec-path">
+      
+      <div class="hero-row"><span class="title">接着往下读</span></div>
+      <div class="hero-sub">从在读的书，铺一条往前读的路</div>
+      <!-- 12-14 导读合并：去掉在读/拓展两层，一排五个平排选项 -->
+      <div class="path-seg guide5" id="pathSeg">
+        <div class="guide5-ink" id="guide5Ink"></div>
+        <div class="guide5-btn on" data-g="continue" onclick="guideSel('continue')">在读</div>
+        <div class="guide5-btn" data-g="staple" onclick="guideSel('staple')">主食</div>
+        <div class="guide5-btn" data-g="dish" onclick="guideSel('dish')">菜肴</div>
+        <div class="guide5-btn" data-g="dessert" onclick="guideSel('dessert')">甜点</div>
+        <div class="guide5-btn" data-g="drink" onclick="guideSel('drink')">酒饮</div>
+      </div>
+        <div class="path-pane on" id="pane-continue">
+          <div id="pathList"></div>
+        </div>
+      <div class="path-pane" id="pane-explore">
+        <div class="appt-tabs" id="apptTabs" style="display:none"></div>
+        <div id="domainList"></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- 书籍详情弹窗 -->
+<div class="mask" id="mask"><div class="pick-card">
+  <div class="pick-head"><span class="pick-eyebrow" id="pickEyebrow">今 天 就 读 这 本</span><span class="pick-close" role="button" tabindex="0" aria-label="关闭抽书卡" onclick="closePick()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();closePick()}">×</span></div>
+  <span id="pc-wrap"></span>
+  <span class="pick-title" id="pt"></span><span class="pick-author" id="pa"></span>
+  <div class="pick-tags" id="ptags"></div>
+  <div class="pick-desc-wrap"><div class="pick-desc-hd">内容简介</div><div class="pick-desc" id="pd"></div></div>
+  <div class="pick-actions"><div class="act ghost" id="redrawbtn" onclick="draw(true)">换一本</div><div class="act solid" onclick="closePick()">关闭</div></div>
+</div>
+<div class="daily" id="dailyCard">
+  <div class="daily-cover"><span id="dcCover"></span><span class="daily-stamp" id="dcStamp">今日抽中</span></div>
+  <div class="daily-info">
+    <div class="row"><h3 id="dcName"></h3><span class="daily-grade" id="dcGrade"></span></div>
+    <div class="daily-by" id="dcBy"></div>
+    <div class="daily-scroll"><div class="daily-quote" id="dcQuote"></div><div class="daily-desc" id="dcDesc"></div></div>
+    <div class="daily-tags" id="dcTags"></div>
+    <div class="daily-actions"><div class="act solid" onclick="draw(true)">换一本</div><div class="act ghost" onclick="closePick()">关闭</div></div>
+  </div>
+</div></div>
+
+<!-- 通用信息弹窗（国家书目 / 分享链接） -->
+<div class="mask" id="mask2"><div class="pick-card" id="card2"></div></div>
+
+<!-- 胃口分类标准弹窗（从选书页角标下方「胃口怎么分？」点开） -->
+<div class="mask" id="guideMask" onclick="if(event.target===this)closeGuide()"><div class="pick-card guide-card" role="dialog" aria-modal="true" aria-label="胃口分类标准">
+  <div class="pick-head"><span class="pick-eyebrow">四 类 胃 口 · 怎 么 分</span><span class="pick-close" role="button" tabindex="0" aria-label="关闭胃口说明" onclick="closeGuide()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();closeGuide()}">×</span></div>
+  <div class="guide-lead">按读起来是「费心思还是放松」分成四类，像一餐饭有主食有甜点。</div>
+  <div class="guide-body" id="guideBody"></div>
+</div></div>
+
+<!-- 国家底部抽屉：点地图亮点展开该国书单 -->
+<div class="nation-mask" id="nationMask" onclick="closeNationDrawer()"></div>
+<div class="nation-drawer" id="nationDrawer">
+  <div class="nd-hd"><span class="nd-grab"></span><span class="nd-title" id="ndTitle"></span><span class="nd-close" role="button" tabindex="0" aria-label="关闭国家抽屉" onclick="closeNationDrawer()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();closeNationDrawer()}">✕</span></div>
+  <div class="nd-body" id="ndBody"></div>
+</div>
+
+<!-- 主题分类底部抽屉：点书架主题版图的扇区展开该类书单 -->
+<div class="nation-mask" id="topicMask" onclick="closeTopicDrawer()"></div>
+<div class="nation-drawer" id="topicDrawer">
+  <div class="nd-hd"><span class="nd-grab"></span><span class="nd-title" id="tdTitle"></span><span class="nd-close" role="button" tabindex="0" aria-label="关闭主题分类抽屉" onclick="closeTopicDrawer()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();closeTopicDrawer()}">✕</span></div>
+  <div class="nd-body" id="tdBody"></div>
+</div>
+
+<!-- 评分底部抽屉：点评分色块展开该档书单（纯文字，无图片） -->
+<div class="nation-mask" id="scoreMask" onclick="closeScoreDrawer()"></div>
+<div class="nation-drawer" id="scoreDrawer">
+  <div class="nd-hd"><span class="nd-grab"></span><span class="nd-title" id="scoreDrawerTitle"></span><span class="nd-close" role="button" tabindex="0" aria-label="关闭评分抽屉" onclick="closeScoreDrawer()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();closeScoreDrawer()}">✕</span></div>
+  <div class="nd-body" id="scoreDrawerBody"></div>
+</div>
+
+<!-- 速度火候抽屉：点手绘烤箱的四段火候环，展开该速度区间的书单 -->
+<div class="nation-mask" id="speedMask" onclick="closeSpeedDrawer()"></div>
+<div class="nation-drawer" id="speedDrawer">
+  <div class="nd-hd"><span class="nd-grab"></span><span class="nd-title" id="speedDrawerTitle"></span><span class="nd-close" role="button" tabindex="0" aria-label="关闭速度抽屉" onclick="closeSpeedDrawer()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();closeSpeedDrawer()}">✕</span></div>
+  <div class="nd-body" id="speedDrawerBody"></div>
+</div>
+
+<!-- 词云底部抽屉：点一个词展开你在书里划下的完整原句 -->
+<div class="nation-mask" id="wordMask" onclick="closeWordDrawer()"></div>
+<div class="nation-drawer" id="wordDrawer">
+  <div class="nd-hd"><span class="nd-grab"></span><span class="nd-title" id="wordDrawerTitle"></span><span class="nd-close" role="button" tabindex="0" aria-label="关闭批注抽屉" onclick="closeWordDrawer()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();closeWordDrawer()}">✕</span></div>
+  <div class="nd-body" id="wordDrawerBody"></div>
+</div>
+
+<!-- 听书底部抽屉：点「X 本听完 · Y 本在听」展开有声书清单 -->
+<div class="nation-mask" id="audioMask" onclick="closeAudioDrawer()"></div>
+<div class="nation-drawer" id="audioDrawer">
+  <div class="nd-hd"><span class="nd-grab"></span><span class="nd-title" id="audioDrawerTitle"></span><span class="nd-close" role="button" tabindex="0" aria-label="关闭听书抽屉" onclick="closeAudioDrawer()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();closeAudioDrawer()}">✕</span></div>
+  <div class="nd-body" id="audioDrawerBody"></div>
+</div>
+
+
+<div class="map-tip" id="maptip"></div>
+<div class="loading" id="loading"><div class="spin"></div><span>正在打开你的书架</span></div>
+<div class="toast" id="toast"></div>
+
+<!-- 头像分区抽屉 -->
+<div class="side-mask" id="sideMask" onclick="closeSideDrawer()"></div>
+<aside class="side-drawer" id="sideDrawer" aria-label="站点分区">
+  <div class="sd-head">
+    <div class="sd-avatar"><img data-cat-img="avatar" src="assets/cat/cat_stand_autumn.webp" alt="小八"></div>
+    <div><div class="sd-name">今天读什么</div><div class="sd-sub">小八 · 读书中</div></div>
+    <div class="sd-close" onclick="closeSideDrawer()" aria-label="收起">×</div>
+  </div>
+  <div class="sd-label">分区</div>
+  <div class="sd-item" id="sdIntro">
+    <div class="sd-row" onclick="sideOpen('intro')"><div><div class="sd-t">介绍</div><div class="sd-d">使用说明与更新</div></div><span class="sd-ar">›</span></div>
+    <div class="sd-body">
+      <div style="font-size:11px;line-height:1.85;color:var(--ink2)">一座只属于自己的书房。按胃口选书，顺着导读打基础，把读过的日子攒成足迹与年度回顾。</div>
+      <div class="sd-footlink" onclick="openAboutFromSide()">查看完整介绍 ›</div>
+    </div>
+  </div>
+  <div class="sd-item" id="sdSettings">
+    <div class="sd-row" onclick="sideOpen('settings')"><div><div class="sd-t">设置</div><div class="sd-d">四季 · 图片 · 明暗</div></div><span class="sd-ar">›</span></div>
+    <div class="sd-body sd-set">
+      <div class="nd-row" onclick="toggleImgMode()">
+        <span class="nd-lb">图片</span>
+        <div class="imgmode" id="imgmode" title="点一下切换有图/无图">
+          <svg class="im-ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          <span class="im-txt">有图</span>
+        </div>
+      </div>
+      <div class="nd-row" style="cursor:default">
+        <span class="nd-lb">明暗</span>
+        <div class="imgmode" id="darkToggle" onclick="toggleDark()" title="跟随手机明暗 · 点按固定为浅色">
+          <svg class="im-ic" viewBox="0 0 24 24"><path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11z"/></svg>
+          <span class="im-txt" id="darkTxt">自动</span>
+        </div>
+      </div>
+      <div class="nd-row" style="cursor:default">
+        <span class="nd-lb">画风</span>
+        <div class="imgmode" id="handToggle" onclick="toggleHand()" title="常规配色 · 点按切换手绘风">
+          <svg class="im-ic" viewBox="0 0 24 24"><path d="M4 18c2.5 0 3-9 6-9s3.5 7 6 7 2.5-6 4-6"/><path d="M3 21h18" stroke-dasharray="2 2"/></svg>
+          <span class="im-txt" id="handTxt">常规</span>
+        </div>
+      </div>
+      <div class="nd-row tp-row" onclick="togglePalette()">
+        <span class="nd-lb">四季</span>
+        <span class="tp-lb-cur" id="tp-label">秋</span>
+        <span class="tp-ar">›</span>
+      </div>
+      <div class="tp-palette" id="tp-palette"></div>
+    </div>
+  </div>
+  <div class="sd-item" id="sdYears">
+    <div class="sd-row" onclick="sideOpen('years')"><div><div class="sd-t">历年</div><div class="sd-d">年度总结 · 一年一页</div></div><span class="sd-ar">›</span></div>
+    <div class="sd-body"><div id="sdYearList"></div></div>
+  </div>
+  <div class="sd-foot">点空白处或按 Esc 收起</div>
+</aside>
+
+<!-- 使用简介与更新情况 -->
+<div class="about-mask" id="aboutMask" onclick="if(event.target===this)closeAbout()">
+  <div class="about-card" role="dialog" aria-modal="true" aria-label="使用简介与更新情况">
+    <div class="about-top">
+      <div class="about-brand"><img data-cat-img="brand" src="assets/cat/cat_stand_autumn.webp" alt=""><div><b>今天读什么</b></div></div>
+      <div class="about-close" onclick="closeAbout()" aria-label="关闭">×</div>
+    </div>
+    <div class="about-body">
+      <div class="about-sec">
+        <div class="about-h"><span class="ab-no">01</span>使用简介<span class="ab-en">ABOUT</span></div>
+        <p class="about-lead">一座只属于自己的书房。翻一本书，记一段路，把读过的日子慢慢攒起来。</p>
+        <div class="about-grid">
+          <div class="ab-item"><span class="ab-k">选书</span><span class="ab-v">按胃口、季节和心情，抽一本今天恰好想读的</span></div>
+          <div class="ab-item"><span class="ab-k">导读</span><span class="ab-v">从在读的书出发，铺一条打基础的路</span></div>
+          <div class="ab-item"><span class="ab-k">日历</span><span class="ab-v">连读连成一条，也能看清每天读了哪几本</span></div>
+          <div class="ab-item"><span class="ab-k">足迹</span><span class="ab-v">读过的书，作者散落在世界哪些角落</span></div>
+          <div class="ab-item"><span class="ab-k">成就</span><span class="ab-v">等级、奖杯与勋章，一路读来的收集</span></div>
+        </div>
+        <p class="about-note">数据来自微信读书，不会自动更新。<span class="update-hint-btn" onclick="copyUpdateHint('report')" role="button" tabindex="0">点此复制更新提示 ›</span>　<span class="update-hint-btn" onclick="copyCurrentLink()" role="button" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();copyCurrentLink()}">复制当前页链接 ›</span></p>
+      </div>
+      <span class="chg-date" id="dateSrc" hidden>2026-11-30</span>
+    </div>
+  </div>
+</div>
+
+<!-- 回到顶部：猫爪 -->
+<button class="to-top" id="toTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="回到顶部" aria-label="回到顶部">
+  <span class="to-top-paw" aria-hidden="true"></span>
+</button>
+
+<!-- 小狸花助手 -->
+<div class="cat-dock" id="catDock">
+  <div class="cat-bubble" id="catBubble" title="点一下收起" role="status" aria-live="polite">
+    <div class="cb-tag" id="cbTag"></div>
+    <div class="cb-text" id="cbText"></div>
+    <div class="cb-src" id="cbSrc"></div>
+  </div>
+  <div class="cat-hint" id="catHint">轻点我呀</div>
+  <div class="zzz" id="catZzz">z z Z</div>
+  <div class="cat-fx" id="catFx"></div>
+  <div class="cat" id="cat" role="button" tabindex="0" aria-label="点一下小八，听它说点什么"><img data-cat-img="dock" src="assets/cat/cat_stand_autumn.webp" alt=""></div>
+</div>
+<!-- 磁吸隐藏后露在边缘的尾巴，点它唤回小八 -->
+<div class="cat-tail-peek" id="catTail" role="button" tabindex="0" aria-label="点一下让小八回来" title="点一下，小八回来"><img src="assets/cat/cat_tail.webp" alt=""></div>
+<script src="data.js?v=20261223f"></script>
+<script src="app.js?v=20261223f"></script>
+</body>
+</html>

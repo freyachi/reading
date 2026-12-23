@@ -1,0 +1,16 @@
+# 本机密钥与微信读书接口缓存，绝不上传
+*.env
+weread.env
+_staging/
+_wr_cache/
+wr_cache/
+
+# 备份与临时文件
+*.bak*
+*_pre_*
+backup/
+_updater/
+update_all.py
+__pycache__/
+.DS_Store
+*.log

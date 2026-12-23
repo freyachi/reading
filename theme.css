@@ -1,0 +1,1139 @@
+:root{
+  --bg:#f0ece7;--paper:#f9f6f2;--card:#FFFFFF;
+  --ink:#4a4038;--ink2:#7d7065;--faint:#a89b8e;
+  --accent:#b08571;--accent-d:#8a6352;--on-accent:#ffffff;--soft:#e5ded3;--line:#d6ccbe;
+  --warm:#9a8055;--sh:0 1px 2px rgba(74,64,56,.04);--sh2:0 4px 14px rgba(74,64,56,.06);
+  --font-serif:'LXGWWenKai','Songti SC','STSong','SimSun',Georgia,serif;
+  /* ===== 12-22 统一排版层级（字号/行高/字重共用一套标准）=====
+     全部 >=13px：手绘主题 handFontScale() 会把 <13px 强制拉平到 13px， Ting 级次因此错乱。
+     L1 章 / L2 块标题 / L3 主问题 / L4 条目 / L5 正文引文 / L6 辅助分析 */
+  --t1:20px; --t1-lh:1.4; --t1-w:700;   /* 章标题 .rpt-chap .tt */
+  --t2:15px; --t2-lh:1.5; --t2-w:700;   /* 块标题 .qm-hd .im-title（对齐 .sb-t 15px） */
+  --t3:13px; --t3-lh:1.5; --t3-w:700;   /* 主问题 .qt-main（对齐 .ins-t 13px） */
+  --t4:12px; --t4-lh:1.6; --t4-w:700;   /* 条目/子问题 .qt-step-q .im-head b */
+  --t5:12px; --t5-lh:1.75; --t5-w:400;  /* 正文/引文 .qt-lead .im-note .qt-quote .im-quote */
+  --t6:11px; --t6-lh:1.7; --t6-w:400;   /* 辅助/分析 .qt-explain .im-explain .qm-sub .im-meta */
+  /* 阅读热力图四档（l0用--soft），随季节换色；默认秋 · 莫兰迪陶土 */
+  --hc1:#efe4dc;--hc2:#ddc9bd;--hc3:#c7a898;--hc4:#b08571;
+  --ease:ease-out;--dur:250ms;
+  --deepink:var(--ink);--nightseg:var(--ink);
+  /* 热力图色阶声明在下方 body 上：放在 :root 时 var(--accent) 会被固定在根节点（秋季色），换季不生效 */
+}
+/* 地图未点亮轮廓色：四季各给一个**实色**，不要用 color-mix。
+   原因：color-mix 在老内核（含 Edge 92）不支持时，变量成了无效值，整条
+   stroke="var(--map-unlit,var(--line))" 一起作废、连 fallback 都不生效 ——
+   全世界只剩几个读过的国家，看不出大陆形状。实色在任何内核都稳。
+   取值＝faint 78% 混纸色：比正文弱，但足够勾出每个国家/省份。 */
+body{--map-unlit:#abb3ba;
+  /* 同心圆 5 圈色阶：中心深 → 外圈浅，直接引用四季主题色。
+     换季/明暗时 SVG 的 style="fill:var(--ring-N)" 会即时跟着变，无需 JS 重画。 */
+  --ring-1:var(--accent-d);--ring-2:var(--accent);--ring-3:var(--hc4);--ring-4:var(--hc3);--ring-5:var(--hc2)}
+/* 暗色下最外圈用季节 faint 提亮，避免沉进卡片底色 */
+body.dark{--ring-5:var(--faint)}
+/* 12-21 暗夜热力图：空格不再用页面底色（那样像黑块），改成只比卡片深一档的实色；
+   四档色阶也以空格为底去混主色，整块热力图提亮一档、层次连续。四季各自覆盖 --yhc0。 */
+body.dark{--yhc0:#1e272e;--yhc1:color-mix(in srgb,var(--accent) 42%,var(--yhc0));--yhc2:color-mix(in srgb,var(--accent) 62%,var(--yhc0));--yhc3:color-mix(in srgb,var(--accent) 82%,var(--yhc0));--yhc4:var(--accent-d)}
+/* 季节主题：莫兰迪低饱和语义色（灰调苔绿 / 燕麦 / 陶土 / 雾蓝） */
+body.theme-spring{--bg:#eef2ee;--paper:#f7f8f7;--soft:#e0e6df;--line:#d0d8cf;--ink:#36453b;--ink2:#617568;--faint:#97a59c;--accent:#769e86;--accent-d:#5d836d;--on-accent:#ffffff;--hc1:#e0e6df;--hc2:#c6d3c5;--hc3:#afc2ae;--hc4:#769e86;--warm:#5d836d;--sh:rgba(54,69,59,0.04);--sh2:rgba(54,69,59,0.06);--night:var(--ink);--nightseg:var(--ink)}
+body.theme-summer{--bg:#f6f5ea;--paper:#f9f9f5;--soft:#edebd9;--line:#dfdec8;--ink:#4d4738;--ink2:#79715d;--faint:#a7a295;--accent:#d4bf68;--accent-d:#c9ae40;--on-accent:#ffffff;--hc1:#edebd9;--hc2:#dfddb9;--hc3:#d3cf9c;--hc4:#d4bf68;--warm:#c9ae40;--sh:rgba(77,71,56,0.04);--sh2:rgba(77,71,56,0.06);--night:var(--ink);--nightseg:var(--ink)}
+body.theme-autumn{--bg:#f5efeb;--paper:#f9f7f6;--soft:#ebe2db;--line:#ddd2ca;--ink:#493e37;--ink2:#77695f;--faint:#a69c96;--accent:#b7784e;--accent-d:#94603d;--on-accent:#ffffff;--hc1:#ebe2db;--hc2:#dccabc;--hc3:#ceb5a1;--hc4:#b7784e;--warm:#94603d;--sh:rgba(73,62,55,0.04);--sh2:rgba(73,62,55,0.06);--night:var(--ink);--nightseg:var(--ink)}
+body.theme-winter{--bg:#eef0f2;--paper:#f7f7f8;--soft:#e0e3e6;--line:#d0d4d8;--ink:#384047;--ink2:#616b75;--faint:#979ea5;--accent:#7e94a9;--accent-d:#627a93;--on-accent:#ffffff;--hc1:#e0e3e6;--hc2:#c5ccd3;--hc3:#aeb8c1;--hc4:#7e94a9;--warm:#627a93;--sh:rgba(56,64,71,0.04);--sh2:rgba(56,64,71,0.06);--night:var(--ink);--nightseg:var(--ink)}
+body.theme-spring .season-fx .willowleaf{display:block;width:22px;height:11px;opacity:0;animation:leafDrift linear infinite}
+body.theme-spring .season-fx .willowleaf svg{width:100%;height:100%;display:block}
+body.theme-summer .season-fx .sun{display:block;width:88px;height:88px;top:16px;right:20px;opacity:.9;animation:sunSpin 22s linear infinite}
+body.theme-summer .season-fx .sun svg{width:100%;height:100%;display:block}
+body.theme-summer .season-fx .cloud{display:block;width:64px;height:30px;opacity:0;animation:cloudDrift linear infinite}
+body.theme-summer .season-fx .cloud svg{width:100%;height:100%;display:block}
+body.theme-autumn .season-fx .leaf{display:block;width:15px;height:15px;opacity:.72;animation:fallLeaf linear infinite}
+body.theme-autumn .season-fx .leaf svg{width:100%;height:100%;display:block;filter:drop-shadow(0 1px 1px rgba(120,70,30,.16))}
+body.theme-autumn .season-fx .leaf.gold{opacity:.7}
+body.theme-autumn .season-fx .leaf.red{opacity:.68}
+body.theme-autumn .season-fx .maple{display:block;top:auto;bottom:12px;right:4px;width:88px;height:120px;opacity:.96;animation:mapleSway 5s ease-in-out infinite}
+body.theme-autumn .season-fx .maple svg{width:100%;height:100%;display:block;filter:drop-shadow(0 3px 5px rgba(110,70,35,.15))}
+body.theme-winter .season-fx .snow{display:block;opacity:.9;animation:fallSnow linear infinite}
+body.theme-winter .season-fx .snow svg{width:100%;height:100%;display:block;filter:drop-shadow(0 0 1.1px rgba(93,114,132,.62))}
+body.theme-winter .season-fx .snowman{display:block;top:auto;bottom:10px;right:10px;width:80px;height:105px;opacity:.92;animation:snowBob 4.5s ease-in-out infinite}
+body.theme-winter .season-fx .snowman svg{width:100%;height:100%;display:block;filter:drop-shadow(0 3px 5px rgba(70,105,135,.18))}
+body.dark{--bg:#141a1f;--mask:rgba(14,19,23,.5);--mask-sh:rgba(14,19,23,.15);--paper:#1c242b;--card:#222c34;--soft:#26313a;--line:#35424c;--ink:#e6ebef;--ink2:#a8b4bd;--faint:#7d8b96;--accent:#8fa9bd;--accent-d:#a8bfd0;--on-accent:#141a1f;--hc1:#26313a;--hc2:#32414d;--hc3:#425666;--hc4:#5b7a90;--warm:#a8bfd0;--night:#0e1317;--navbg:rgba(28,36,43,.82);--sh:0 1px 2px rgba(0,0,0,.2);--sh2:0 4px 14px rgba(0,0,0,.3);--map-unlit:#626e78}
+/* 12-21 暗夜四季降饱和：主色不再照搬白天饱和色（春若荧光绿/夏亮金/秋亮陶土），
+   改成雾感的灰季色；--line 也压成低饱和季灰，卡片框线不抢眼。冬季原本就够灰，主色不动。 */
+body.dark.theme-spring{--mask:rgba(11,14,13,0.5);--mask-sh:rgba(11,14,13,0.15);--bg:#161d1a;--paper:#1e2722;--card:#26302b;--soft:#2d3933;--line:#3f4b45;--yhc0:#1e2521;--ink:#e4e7e6;--ink2:#b4bbb8;--faint:#87918c;--accent:#8bb19b;--accent-d:#acc8b8;--on-accent:#161d1a;--hc1:#2d3933;--hc2:#3c4e45;--hc3:#50685c;--hc4:#72a186;--warm:#acc8b8;--night:#0b0e0d;--navbg:rgba(30,39,34,0.82)}
+body.dark.theme-summer{--mask:rgba(14,14,11,0.5);--mask-sh:rgba(14,14,11,0.15);--bg:#1d1b16;--paper:#26251f;--card:#302e27;--soft:#38362e;--line:#4b483f;--yhc0:#24231e;--ink:#e7e7e4;--ink2:#bbbab4;--faint:#918f87;--accent:#d7c87f;--accent-d:#e4daaa;--on-accent:#1d1b16;--hc1:#38362e;--hc2:#4d4a3d;--hc3:#676251;--hc4:#cdbb60;--warm:#e4daaa;--night:#0e0e0b;--navbg:rgba(38,37,31,0.82)}
+body.dark.theme-autumn{--mask:rgba(14,12,11,0.5);--mask-sh:rgba(14,12,11,0.15);--bg:#1d1916;--paper:#27221e;--card:#302a26;--soft:#39322d;--line:#4b443f;--yhc0:#25201e;--ink:#e7e5e4;--ink2:#bbb7b4;--faint:#918b87;--accent:#b88661;--accent-d:#c9a487;--on-accent:#1d1916;--hc1:#39322d;--hc2:#4e433c;--hc3:#685950;--hc4:#a5724a;--warm:#c9a487;--night:#0e0c0b;--navbg:rgba(39,34,30,0.82)}
+body.dark.theme-winter{--mask:rgba(10,13,16,0.5);--mask-sh:rgba(10,13,16,0.15);--bg:#14191f;--paper:#1b222a;--card:#232b34;--soft:#29333d;--line:#3a454f;--yhc0:#1b2127;--ink:#e4e6e7;--ink2:#b4b8bb;--faint:#878c91;--accent:#92a6b9;--accent-d:#b4c2cf;--on-accent:#14191f;--hc1:#29333d;--hc2:#364554;--hc3:#485c70;--hc4:#7991a9;--warm:#b4c2cf;--night:#0a0d10;--navbg:rgba(27,34,42,0.82)}
+body.dark{--deepink:var(--ink);--nightseg:var(--hc4)}
+body.theme-spring .bk-cover{--bk-g1:#ccd8cb;--bk-g2:#e8ede8;--bk-gold:#5d836d;--bk-ring:#8eaf9b;--bk-ava:#fafafa;--bk-dot:#d7e0d6;--bk-doton:#c6d3c5;--bk-onink:#5d836d;--bk-glow:rgba(142,175,155,0.2);--bk-glow2:rgba(142,175,155,0.3)}
+body.theme-summer .bk-cover{--bk-g1:#e3e0c0;--bk-g2:#f2f1e3;--bk-gold:#c9ae40;--bk-ring:#ddcc88;--bk-ava:#fbfbf9;--bk-dot:#e9e7ce;--bk-doton:#dfddb9;--bk-onink:#c9ae40;--bk-glow:rgba(221,204,136,0.2);--bk-glow2:rgba(221,204,136,0.3)}
+body.theme-autumn .bk-cover{--bk-g1:#e0cfc2;--bk-g2:#f1eae4;--bk-gold:#94603d;--bk-ring:#c28e6b;--bk-ava:#fbfaf9;--bk-dot:#e7dad0;--bk-doton:#dccabc;--bk-onink:#94603d;--bk-glow:rgba(194,142,107,0.2);--bk-glow2:rgba(194,142,107,0.3)}
+body.theme-winter .bk-cover{--bk-g1:#cbd1d7;--bk-g2:#e8ebed;--bk-gold:#627a93;--bk-ring:#97a8ba;--bk-ava:#fafafa;--bk-dot:#d7dbe0;--bk-doton:#c5ccd3;--bk-onink:#627a93;--bk-glow:rgba(151,168,186,0.2);--bk-glow2:rgba(151,168,186,0.3)}
+/* 12-21 书封上的金线/字色/光晕跟随新的低饱和主色，避免页面柔和了而封面仍发艳 */
+body.dark.theme-spring .bk-cover{--bk-g1:#2c3a33;--bk-g2:#212b26;--bk-gold:#acc8b8;--bk-ring:#609074;--bk-ava:#26302b;--bk-dot:#2d3933;--bk-doton:#3c4e45;--bk-onink:#acc8b8;--bk-glow:rgba(139,177,155,0.3);--bk-glow2:rgba(139,177,155,0.4)}
+body.dark.theme-summer .bk-cover{--bk-g1:#39372d;--bk-g2:#2b2922;--bk-gold:#e4daaa;--bk-ring:#c4af45;--bk-ava:#302e27;--bk-dot:#38362e;--bk-doton:#4d4a3d;--bk-onink:#e4daaa;--bk-glow:rgba(215,200,127,0.3);--bk-glow2:rgba(215,200,127,0.4)}
+body.dark.theme-autumn .bk-cover{--bk-g1:#3a322c;--bk-g2:#2b2521;--bk-gold:#c9a487;--bk-ring:#8d613f;--bk-ava:#302a26;--bk-dot:#39322d;--bk-doton:#4e433c;--bk-onink:#c9a487;--bk-glow:rgba(184,134,97,0.3);--bk-glow2:rgba(184,134,97,0.4)}
+body.dark.theme-winter .bk-cover{--bk-g1:#28333e;--bk-g2:#1e262f;--bk-gold:#b4c2cf;--bk-ring:#637f9c;--bk-ava:#232b34;--bk-dot:#29333d;--bk-doton:#364554;--bk-onink:#b4c2cf;--bk-glow:rgba(146,166,185,0.3);--bk-glow2:rgba(146,166,185,0.4)}
+
+/* 地图未点亮轮廓：四季实色（值＝faint 78% 混纸色 / 暗色 faint 72% 混纸色）。
+   顺序要紧：先四季常规、后暗色四季，暗色变体特异性高才能压住。 */
+body.theme-spring{--map-unlit:#acbaab}
+body.theme-summer{--map-unlit:#c7c49e}
+body.theme-autumn{--map-unlit:#c4b0a1}
+body.theme-winter{--map-unlit:#acb2b9}
+body.dark.theme-spring{--map-unlit:#61756b}
+body.dark.theme-summer{--map-unlit:#747062}
+body.dark.theme-autumn{--map-unlit:#756961}
+body.dark.theme-winter{--map-unlit:#5b6b7c}
+/* ===== 手绘风主题：独立叠加开关（body.hand），只覆盖配色与标题字体，不动四季/明暗逻辑 =====
+   优先级说明：body.hand 与 body.theme-* 同特异性、写在后面故覆盖；
+   body.dark.hand 与 body.dark.theme-* 同特异性、写在最后故暗色下手绘仍生效。 */
+/* 12-10 行距统一：小奶泡原 hhea lineGap=200(0.2em) 让 normal 行盒比宋体高约 26%。
+   用度量覆盖把 asc/desc 归一到与 975Maru(0.928/0.256→78%/22%)、宋体一致，lineGap 归零，
+   这样 line-height:normal 的手绘文字行距与常规主题对齐，不动任何布局 CSS。 */
+/* 12-10 标点间距版：小奶泡原字格里 、。；：！？ 的 advance 只有 26%-64% 且字形靠左，
+   句号顿号会紧贴前一个汉字；此版仅把这 7 个句读标点改成全角 advance(900)、字形右移到
+   lsb=240（留 ~0.24em 左间距），汉字度量与行距覆盖(ascent/descent/line-gap)一概不动。 */
+@font-face{font-family:'HandKuaiLe';src:url('assets/fonts/naipao125v7_fullquote_tight_site.woff2?v=20261222i') format('woff2');font-weight:400;font-style:normal;font-display:swap;ascent-override:78%;descent-override:22%;line-gap-override:0%}
+/* 12-09 手绘标题换乐米小奶泡体·字形放大 1.25 倍补偿版（原站酷快乐体保留在 ZCOOLKuaiLe_site.woff2 可随时换回）。
+   小奶泡原始字面率仅 71.7%，同字号下比快乐体 86.3% 显小一圈；此版只放大字形、不放大字距，视觉与现用齐平。 */
+@font-face{font-family:'975Maru';src:url('assets/fonts/975Maru_site.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+body.hand{
+  --bg:#e6ddcc;--paper:#f7f1e4;--card:#fbf7ec;--soft:#ece3d2;--line:#c8b89e;
+  --ink:#33291f;--ink2:#6b5c4b;--faint:#9a8a75;
+  --accent:#b23a38;--accent-d:#8f2f2d;--on-accent:#fffaf0;--warm:#b23a38;
+  --map-pad:#f7f1e4;
+  --hc1:#f0e6d2;--hc2:#dfcdb2;--hc3:#c7a882;--hc4:#a9784f;
+  /* 性格坐标的四色：与手绘散点的四色完全一致（甜点/菜肴/主食/酒饮），图例与散点共用 */
+  --qcg1:#cf8a9b;--qcg2:#7fb394;--qcg3:#5f7d9c;--qcg4:#bd9147;
+  --font-serif:'HandKuaiLe','975Maru','PingFang SC',sans-serif;
+  --font-title:'HandKuaiLe','975Maru','PingFang SC',sans-serif;
+  /* 12-22：小奶泡圆头细笔、墨量少于文楷，同字号视觉显小；07三问/08分析统一 +1px 抵消 */
+  --t2:16px; --t3:14px; --t4:13px; --t5:13px; --t6:12px;
+  --sh:0 1.5px 0 rgba(51,41,31,.12),0 10px 22px -14px rgba(51,41,31,.35);
+  --sh2:0 2px 0 rgba(51,41,31,.10),0 16px 34px -20px rgba(51,41,31,.45);
+  --hand-r:14px 18px 12px 20px / 18px 12px 20px 14px;
+  /* 手绘图里的「纸」：白天跟主题纸走，暗夜仍用米色卡纸（否则深墨线条落在深底上看不清） */
+  --hand-paper:var(--paper);
+  /* 12-11：划线楼照官方 manhattan（城市的楼）重画——天空、太阳、街道都得跟着主题走，
+     不然暗夜会变成「深色页面上贴一块白天街景」。白天是清晨的街，暗夜是同一条街亮灯。 */
+  --mk-sky1:#d8e2ea;--mk-sky2:#ebede8;--mk-sky3:#f4ead8;
+  --mk-glow:#f3dcac;--mk-sun:#e8ca89;--mk-sunrim:#c3a25f;--mk-cloud:#fbfbfb;
+  --mk-pave:#dad5cd;--mk-kerb:#9d9a95;--mk-lane:#f2e9d6;--mk-line:var(--ink);
+  --mk-window:#e8ca89;
+  --mk-awn1:#c2725f;--mk-awn2:#83a591;--mk-awn3:#7992aa;--mk-awning-stripe:#fdf9f1;
+  font-family:'HandKuaiLe','975Maru','PingFang SC',sans-serif;
+  /* 12-11：整套小奶泡是逐字手绘、字形墨迹左右不齐（如「灿烂」糊在一起）。
+     统一给手绘字体加一丢丢字距，让所有手绘文字都松一点，不逐字改墨迹。 */
+  letter-spacing:.4px
+}
+body.dark.hand{
+  --hand-paper:#efe8d9;
+  --map-pad:#2a231c;
+  /* 夜里的同一条街：天是深靛，窗亮着暖黄，遮阳篷压暗不刺眼 */
+  --mk-sky1:#0f1720;--mk-sky2:#172029;--mk-sky3:#231d17;
+  --mk-glow:#8d7442;--mk-sun:#efdfb4;--mk-sunrim:#77683f;--mk-cloud:#2b3641;
+  --mk-pave:#2c2822;--mk-kerb:#1b1814;--mk-lane:#4a4235;--mk-line:var(--ink);
+  --mk-window:#f0d9a0;
+  --mk-awn1:#8f4f42;--mk-awn2:#4e6b5c;--mk-awn3:#4c6076;--mk-awning-stripe:#cdc2aa;
+  --bg:#1a1612;--paper:#231d17;--card:#2a231c;--soft:#312920;--line:#453a2e;
+  --ink:#f0e6d4;--ink2:#c0ae95;--faint:#8f7f6a;
+  --accent:#e07a6e;--accent-d:#ef9b8f;--on-accent:#1a1612;--warm:#e07a6e;
+  --hc1:#312920;--hc2:#46382a;--hc3:#6b5039;--hc4:#a9784f;
+  --qcg1:#e3a6b4;--qcg2:#9bc9ae;--qcg3:#839fba;--qcg4:#d2ab6c
+}
+
+/* ===== 手绘四季（12-09）：纸的冷暖 + 主色 + 明度阶梯一起换，版式与手绘图装不改 =====
+   body.hand.theme-* 特异性高于 body.hand 与 body.theme-*，能同时压住两者；
+   暗夜用 body.dark.hand.theme-*，同理高于 body.dark.hand。 */
+/* ===== 手绘四季（12-09 定稿）：**色值直接照抄常规四季**（body.theme-* / body.dark.theme-*），
+   手绘只保留纸纹、手写体、铅笔描边这些质感层，不再自己另配一套颜色。
+   body.hand.theme-* 特异性高于 body.hand 与 body.theme-*；暗夜同理。 */
+body.hand.theme-spring{--bg:#eef2ee;--paper:#f7f8f7;--card:#ffffff;--soft:#e0e6df;--line:#d0d8cf;
+  --ink:#36453b;--ink2:#617568;--faint:#97a59c;
+  --accent:#769e86;--accent-d:#5d836d;--on-accent:#ffffff;--warm:#5d836d;
+  --hc1:#e0e6df;--hc2:#c6d3c5;--hc3:#afc2ae;--hc4:#769e86}
+body.hand.theme-summer{--bg:#f6f5ea;--paper:#f9f9f5;--card:#ffffff;--soft:#edebd9;--line:#dfdec8;
+  --ink:#4d4738;--ink2:#79715d;--faint:#a7a295;
+  --accent:#d4bf68;--accent-d:#c9ae40;--on-accent:#ffffff;--warm:#c9ae40;
+  --hc1:#edebd9;--hc2:#dfddb9;--hc3:#d3cf9c;--hc4:#d4bf68}
+body.hand.theme-autumn{--bg:#f5efeb;--paper:#f9f7f6;--card:#ffffff;--soft:#ebe2db;--line:#ddd2ca;
+  --ink:#493e37;--ink2:#77695f;--faint:#a69c96;
+  --accent:#b7784e;--accent-d:#94603d;--on-accent:#ffffff;--warm:#94603d;
+  --hc1:#ebe2db;--hc2:#dccabc;--hc3:#ceb5a1;--hc4:#b7784e}
+body.hand.theme-winter{--bg:#eef0f2;--paper:#f7f7f8;--card:#ffffff;--soft:#e0e3e6;--line:#d0d4d8;
+  --ink:#384047;--ink2:#616b75;--faint:#979ea5;
+  --accent:#7e94a9;--accent-d:#627a93;--on-accent:#ffffff;--warm:#627a93;
+  --hc1:#e0e3e6;--hc2:#c5ccd3;--hc3:#aeb8c1;--hc4:#7e94a9}
+body.dark.hand.theme-spring{--bg:#161d1a;--paper:#1e2722;--card:#26302b;--soft:#2d3933;--line:#3f4b45;--yhc0:#1e2521;
+  --ink:#e4e7e6;--ink2:#b4bbb8;--faint:#87918c;
+  --accent:#8bb19b;--accent-d:#acc8b8;--on-accent:#161d1a;--warm:#acc8b8;
+  --hc1:#2d3933;--hc2:#3c4e45;--hc3:#50685c;--hc4:#72a186}
+body.dark.hand.theme-summer{--bg:#1d1b16;--paper:#26251f;--card:#302e27;--soft:#38362e;--line:#4b483f;--yhc0:#24231e;
+  --ink:#e7e7e4;--ink2:#bbbab4;--faint:#918f87;
+  --accent:#d7c87f;--accent-d:#e4daaa;--on-accent:#1d1b16;--warm:#e4daaa;
+  --hc1:#38362e;--hc2:#4d4a3d;--hc3:#676251;--hc4:#cdbb60}
+body.dark.hand.theme-autumn{--bg:#1d1916;--paper:#27221e;--card:#302a26;--soft:#39322d;--line:#4b443f;--yhc0:#25201e;
+  --ink:#e7e5e4;--ink2:#bbb7b4;--faint:#918b87;
+  --accent:#b88661;--accent-d:#c9a487;--on-accent:#1d1916;--warm:#c9a487;
+  --hc1:#39322d;--hc2:#4e433c;--hc3:#685950;--hc4:#a5724a}
+body.dark.hand.theme-winter{--bg:#14191f;--paper:#1b222a;--card:#232b34;--soft:#29333d;--line:#3a454f;--yhc0:#1b2127;
+  --ink:#e4e6e7;--ink2:#b4b8bb;--faint:#878c91;
+  --accent:#92a6b9;--accent-d:#b4c2cf;--on-accent:#14191f;--warm:#b4c2cf;
+  --hc1:#29333d;--hc2:#364554;--hc3:#485c70;--hc4:#7991a9}
+
+/* ===== 手绘风 · 界面层 =====
+   只在 body.hand 下生效：换成手写体中文字、纸纹底、铅笔描边卡片。
+   不改任何布局尺寸/间距，只换质感，四季与明暗逻辑不受影响。 */
+body.hand :where(p,div,span,li,a,button,small,b,strong,em,i,td,th,label,h1,h2,h3,h4,h5,h6,figcaption,blockquote){font-family:inherit}
+/* 标题：站酷快乐体；正文与说明：975 圆体（简体全覆盖、小字号更耐读） */
+/* 12-09 补：用户要「整个网站的标题、数字、序号都是手绘体」。
+   上一版只点了十几个 class，漏掉各页页头 .hero-row .title、卡内小标题 .sb-t/.an b、
+   大数字 .sp-big/.q-big/.pf-code 等，所以看着还是宋体。这里一次列全：
+   凡是「标题 / 数字 / 序号」性质的元素都走 --font-title；正文说明仍是 975 圆体。
+   快乐体只有 400 一档，合成加粗会糊成黑体，故这些元素统一 font-weight:400。 */
+body.hand :where(h1,h2,h3,h4,h5,h6,
+  .rpt-chap .tt,.rpt-chap .no,.q-line .qm,.ins-q .qm,
+  .ins-t,.ins-t span,.yt-kick,.yt-hd,.yt-hd em,.sb-t,.sb-sub,
+  .hero-row .title,.hero-t,.page-t,.home-h1,.top-title,.card-t,.hd-t,
+  .qc-title,.qc-hd,.ncard-t,.dom-cn,.dom-sub,.zf-hd,.talk-hd,.sp-sh-n b,
+  .nr-big,.nr-big small,.sp-big,.q-big,.rel-big,.pf-code,.pf-who b,
+  .pf-kn,.pf-pct,.pf-pct em,.sec-hd .tt,.brand,.logo,.site-title,
+  .tabbar,.nav-item,.room-tt h2,.ac-title,.ac-sub,.ac-range,.badge,.hero-badge){
+  font-family:var(--font-title);letter-spacing:.5px;font-weight:400}
+/* 用户：数字也用手绘体——封面「38 本 · 723 万字」、尺子刻度、参照数字 */
+body.hand :where(.yr-tower .yt-kick,.an b,.sb-kpis b,.sb-kpis .v,.yt-hd em,
+  .sp-big,.q-big,.rel-big,.pf-code,.pf-pct,.nr-big){font-family:var(--font-title);font-variant-numeric:normal}
+
+/* ── 12-09 关键补漏：app.css 里很多标题自己写了 font-family:var(--font-serif)，
+   特异性 (0,1,0) 压过上面 :where() 的 (0,0,0)，所以实测「读懂自己读过的书」等
+   页头大标题仍是圆体。这里用同等或更高特异性逐条盖回来（只改字体，不动字号/颜色/布局）。 */
+body.hand .hero-row .title,
+body.hand .yr-tower .yt-hd,
+body.hand .yr-tower .yt-hd em,
+body.hand .yr-tower .yt-foot,
+body.hand .qc-title,
+body.hand .ncard-t,
+body.hand .dom-cn,
+body.hand .dom-sub,
+body.hand .rel-name,
+body.hand .netg-title,
+body.hand .bk2-rank,
+body.hand .pf-b-code,
+body.hand .nr-big,
+body.hand .nr-big small,
+body.hand .sp-big,
+body.hand .q-big,
+body.hand .rel-big,
+body.hand .pf-code,
+body.hand .ac-title,
+body.hand .ac-sub,
+body.hand .ac-range{font-family:var(--font-title);font-weight:400;font-variant-numeric:normal}
+/* 洞察页人格卡里那句解读也带 serif，用户要整体手绘观感 */
+body.hand .pf-read{font-family:var(--font-title)}
+
+/* 纸张：细颗粒 + 极淡的横向纤维 */
+body.hand{
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .34 0 0 0 0 .24 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0) 42%);
+  background-attachment:fixed
+}
+body.dark.hand{
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .95 0 0 0 0 .88 0 0 0 0 .76 0 0 0 .045 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E")
+}
+
+/* 纸片感：只给「原版就有边框」的容器描手绘边；原版无框的容器不新增边框、不加阴影 */
+body.hand :where(.map-card,.hl-card,.ins-card){
+  border:1.5px solid var(--line);
+  border-radius:var(--hand-r);
+  box-shadow:none
+}
+body.hand :where(.ncard,.stats-board,.ach-book,.cloud-box,.mon-wrap,.yr-wrap,.q-card){
+  border:0;
+  border-radius:var(--hand-r);
+  box-shadow:none
+}
+body.hand :where(.map-card,.room,.ncard,.hl-card,.stats-board,.ach-book,.cloud-box){background:var(--paper)}
+/* 12-12 口径：分段控件只是滑块轨道，原版无框 → 不新增边框、不加阴影 */
+body.hand :where(.path-seg,.yr-seg,.rev-seg){border:0;border-radius:var(--hand-r);box-shadow:none;background:var(--paper)}
+/* 成就页各框也走手绘：不规整圆角 + 单层铅笔描边 + 极轻微交错歪斜。
+   12-11：原来 1.5px 叠在 app.css 已有 border 上成双线（用户说「两个圈很奇怪」），
+   这里统一改成单层 1px，并去掉 .ae-card 上的径向光晕圆。 */
+body.hand :where(.bk2-head,.bk2-st,.ae-card,.pc-nation-card,.tl-card,.pc-journal){
+  border:1px solid var(--line);
+  border-radius:var(--hand-r);
+  box-shadow:none
+}
+/* 光晕圆（成就贴纸卡右上 96px 径向渐变）在手绘下不要，避免出现莫名的圆圈 */
+body.hand .ae-card::after{display:none}
+/* 三个大框手一抖的角更明显：--hand-r 的 12~20px 在大框上看着还是「规整圆角」，
+   大框单独用跨度更大的不规则角（小按钮/小卡片仍用 --hand-r，不跟着歪）。 */
+body.hand .bk2-head{border-radius:34px 22px 30px 26px / 26px 32px 20px 34px}
+body.hand :where(.room,.stats-board){border-radius:28px 38px 24px 32px / 34px 22px 36px 26px}
+body.hand .bk2-head{transform:rotate(-.35deg)}
+body.hand .bk2-st:nth-child(odd){transform:rotate(-.7deg)}
+body.hand .bk2-st:nth-child(even){transform:rotate(.6deg)}
+body.hand .ae-card:nth-child(odd){transform:rotate(-.5deg)}
+body.hand .ae-card:nth-child(even){transform:rotate(.4deg)}
+body.hand .ae-card:hover{transform:translateY(-3px) rotate(0)}
+body.hand .pc-nation-card:nth-child(odd){transform:rotate(-.45deg)}
+body.hand .pc-nation-card:nth-child(even){transform:rotate(.55deg)}
+
+/* 标题：手写体 + 手绘下划线替代横线 */
+body.hand .eyebrow{letter-spacing:1.5px;font-size:13px}
+body.hand .eyebrow::before{width:16px;height:2px;border-radius:2px;background:var(--accent);opacity:.55;transform:rotate(-2.5deg)}
+body.hand h1,body.hand h2,body.hand h3{letter-spacing:.5px}
+
+/* 按钮与小控件：手绘胶囊（12-12 全面审查——把所有还规整圆角的段控件白块/圆钮都手绘化） */
+body.hand button,body.hand .btn,body.hand .chip,body.hand .mon-tab,body.hand .yr-tab,
+body.hand .seg-b,body.hand .tog,body.hand .ib,body.hand .close-x,
+body.hand .path-seg-btn,body.hand .rev-seg-btn,body.hand .map-seg-btn,body.hand .yr-seg-btn,
+body.hand .qc-seg button,body.hand .route-seg-btn,body.hand .cloud-tab,body.hand .act.ghost,
+body.hand .rev-tab{border-radius:var(--hand-r)}
+body.hand button:active,body.hand .btn:active,body.hand .chip:active,body.hand .tog:active{transform:translateY(1px)}
+/* 分段控件里的白色滑块：从规整 8px 改成手绘不规则圆角，贴合整体笔触
+   （足迹洞察的蓝框用了不规则角，这些白滑块此前还是尺子般的 8px 圆角，用户 12-12 指出）
+   注意：这里不能用 :where()（零特异度会被 app.css 的 8px 覆盖），必须带 body.hand 提权。 */
+body.hand .path-seg-thumb,body.hand .yr-seg-thumb,body.hand .map-seg-thumb,body.hand .rev-seg-thumb{
+  border-radius:11px 8px 12px 9px / 9px 12px 8px 11px;
+  box-shadow:none;
+  transform-origin:center}
+body.hand .path-seg,body.hand .yr-seg,body.hand .map-seg,body.hand .rev-seg,
+body.hand .qc-seg,body.hand .route-seg{
+  border:0;
+  border-radius:13px 11px 14px 12px / 11px 14px 12px 13px;
+  background:color-mix(in srgb,var(--soft) 55%,var(--paper))}
+body.hand .map-chapnav.seg-fixed{border-radius:16px 12px 15px 13px / 13px 16px 12px 15px}
+/* 圆形图标钮（如关闭/翻页）改成手绘微不规则圆 */
+body.hand .cf-ctrl button{border-radius:48% 52% 51% 49% / 51% 49% 52% 48%}
+
+/* 分隔线：淡淡铅笔 */
+body.hand hr,body.hand .rule{border-color:var(--line)}
+
+/* ===== 手绘风 · 阅读日历（12-10 定稿）：井字格 + 荧光笔书条 + 今日手绘圈 =====
+   格子/书条定位尺寸全由 JS 按 RC_GAP/RC_DAY_H/RC_LANE_H 绝对定位，这里只换质感层。
+   井字线/笔触/圈是渲染时注入的 SVG，常规风由 body:not(.hand) 隐藏；颜色走变量随四季。 */
+/* 星期表头：手写体 */
+body.hand .rc-wd span{font-family:var(--font-title);font-weight:400;font-size:12px;color:var(--ink2);letter-spacing:0}
+/* 井字格：SVG 铺满，6 条竖线贯穿全月 + 每周一条横线；格子本身去掉独立方框。
+   注意：用独立类名 rc-grid-svg，切勿给容器 .rc-grid 加 absolute——容器是 #readCal，
+   一旦脱离文档流高度塌陷，后面「这个月的书」整块会上移压到日历上（12-10 事故根因）。 */
+/* 12-12：井字格常规/手绘都显示（定位已移入 app.css），这里只留手绘笔迹色的格线覆盖 */
+/* 12-12 R32：格线跟随四季主色（--hc4），不再写死米褐色 */
+body.hand .rc-grid-svg line,body.hand .rc-grid-svg path{stroke:var(--hc4)}
+/* 日期格：无边框无背景，只留手写数字压在井字线上 */
+body.hand .rc-daycell{z-index:1;border:0;background:transparent;box-shadow:none;transform:none}
+body.hand .rc-daycell.today{border:0;box-shadow:none;transform:none}
+/* 未来日期：手绘版用徒手短斜线 SVG（不再用笔直的 CSS 斜纹），数字变浅，和当天/已读区分 */
+body.hand .rc-daycell.future{background:transparent;opacity:.62}
+body.hand .rc-future-ink{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+body.hand .rc-daycell.future .rc-d{position:relative;z-index:1}
+body.hand .rc-daycell.future .rc-d span{color:var(--faint);opacity:.75}
+/* 日期数字：手写体；今日高亮＋手绘圈 */
+body.hand .rc-d{font-family:var(--font-title);font-variant-numeric:normal;font-size:11px}
+body.hand .mrow-d{font-family:var(--font-title);font-weight:400;font-size:12px}
+body.hand .rc-daycell.today .rc-d{color:var(--accent-d);font-weight:700}
+/* 当日圈与数字严格同心：数字 span 中心在 cell 局部约 (10.5,10.5)，22px 的圈用 left/top:-0.5 让中心落同一点 */
+body.hand .rc-ring{position:absolute;left:-0.5px;top:-0.5px;width:22px;height:22px;z-index:2;pointer-events:none;overflow:visible}
+body:not(.hand) .rc-ring{display:none}
+/* 书条：底/描边全去掉交给荧光笔笔触；文字压在笔触上，纸色描边保证可读 */
+/* 12-12 R32：书条高度给到 19px（= lane 高），12px 小奶泡字的上伸笔画不再被 overflow 切平 */
+body.hand .rc-span{border:0;background:transparent;box-shadow:none;font-family:var(--font-title);font-weight:400;height:19px}
+/* 手绘荧光笔色：--bc 供 _rcInkSvg 的 fill="var(--bc)" 使用，按胃口走四季色阶（主食最深→听书最淡）。
+   之前 --bc 从未定义，SVG 回退成默认黑——这是手绘甘特条发黑的根因。 */
+body.hand .rc-span.s-zhu{--bc:var(--accent-d)}
+body.hand .rc-span.s-cai{--bc:var(--hc4)}
+body.hand .rc-span.s-tian{--bc:var(--hc3)}
+body.hand .rc-span.s-jiu{--bc:var(--hc2)}
+body.hand .rc-span.s-audio{--bc:var(--hc1)}
+body.dark.hand .rc-span{background:transparent;border:0}
+body.hand .rc-span:hover{filter:brightness(.97)}
+/* 12-12 修：文字必须压在荧光笔迹之上——nm 提到 z-index:2，笔迹降到 z-index:0 */
+body.hand .rc-span .nm{position:relative;z-index:2;font-size:12px;line-height:19px;paint-order:stroke;stroke:var(--hand-paper);stroke-width:1.6px;stroke-linejoin:round}
+body.hand .rc-ink{position:absolute;inset:0;z-index:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+body:not(.hand) .rc-ink{display:none}
+/* 月份导航 / 筛选 / 跳月格：手绘胶囊 + 手写体 */
+body.hand :where(.rc-arrow,.rc-today,.rc-filter>summary,.rc-mj-m){border-radius:var(--hand-r);font-family:var(--font-title);font-weight:400;border-width:1.2px}
+body.hand .rc-arrow{font-size:21px}
+/* 12-12 修：本月钮用 flex 真居中（原 block+左右手绘半径不对称 → 字偏右）；
+   并给一枚更均衡的手绘胶囊，避免默认 --hand-r 四角差太多看着歪。 */
+body.hand .rc-today{display:inline-flex;align-items:center;justify-content:center;padding:0 11px;height:27px;line-height:1;
+  border-radius:13px 12px 14px 12px / 12px 14px 12px 13px}
+/* 12-12 修：筛选钮此前被 app.css 的 .rc-filter>summary{...border-radius:7px} 盖掉手绘风
+   （theme.css 先加载、:where() 零特异度）。这里显式提权，下拉弹层也一起手绘化。 */
+/* 12-12 R32：只保留一层手绘边框——此前 ::after 又描了一遍错位铅笔边，看着像两个框 */
+body.hand .rc-filter>summary{position:relative;border:1px solid var(--hc4);background:var(--hand-paper);
+  border-radius:16px 8px 15px 9px / 8px 16px 7px 15px;transform:rotate(-1deg);
+  height:27px;font-family:var(--font-title);font-weight:400}
+body.hand .rc-filter-pop{border:1.5px solid var(--line);border-radius:var(--hand-r);background:var(--hand-paper);box-shadow:none}
+body.hand .rc-filter-pop label{font-family:var(--font-title)}
+body.hand .rc-ym{font-family:var(--font-title);font-size:16px;font-weight:400}
+body.hand .rc-mj-m.cur{box-shadow:inset 0 0 0 1.5px var(--accent)}
+/* 本数标注 / 图例：手写体，图例色块手绘化 */
+body.hand .rc-stat{font-family:var(--font-title);font-size:12px}
+body.hand .rc-legend{font-family:var(--font-title);font-size:12px}
+body.hand .rc-legend i{border-radius:3px 4px 2px 3px}
+/* 12-19：图例示例色块与手绘荧光笔条同源——用 --bc 分类色 + 两道笔触的等效浓度(~71%)，
+   盖过 app.css 的 color-mix 淡色口径。light 与 dark 都覆盖，未到/读完两块保持原样。 */
+body.hand .rc-legend i.s-zhu{--sw:var(--accent-d);opacity:.71}
+body.hand .rc-legend i.s-cai{--sw:var(--hc4);opacity:.71}
+body.hand .rc-legend i.s-tian{--sw:var(--hc3);opacity:.71}
+body.hand .rc-legend i.s-jiu{--sw:var(--hc2);opacity:.71}
+body.hand .rc-legend i.s-audio{--sw:var(--hc1);opacity:.71}
+body.dark.hand .rc-legend i.s-zhu{--sw:var(--accent-d)}
+body.dark.hand .rc-legend i.s-cai{--sw:var(--hc4)}
+body.dark.hand .rc-legend i.s-tian{--sw:var(--hc3)}
+body.dark.hand .rc-legend i.s-jiu{--sw:var(--hc2)}
+body.dark.hand .rc-legend i.s-audio{--sw:var(--hc1)}
+/* 跳月面板 / 书条详情卡：手绘纸片 + 铅笔描边 */
+body.hand .rc-months{border:1.5px solid var(--line);border-radius:var(--hand-r);background:var(--hand-paper);box-shadow:none}
+/* rc-bookcard 原版无框，手绘不新增边框 */
+body.hand .rc-bookcard{border:0;border-radius:var(--hand-r);background:var(--hand-paper);box-shadow:none}
+body.hand .rc-mj-hd,body.hand .rc-bookcard,body.hand .rc-mj-foot{font-family:var(--font-title);font-weight:400}
+body.hand :where(.map-card,.room,.hl-card)::after{display:none}
+/* 12-10：成就风琴展开后不要外面那圈框线（含元素本身 border 与 ::after 内描边） */
+body.hand .room.open{border:0}
+body.hand .room.open::after{display:none}
+
+/* 手绘图卡：容器与说明行 */
+body.hand .mc-slot{padding:0 2px}
+/* 词云宿主原来是 205px 高、overflow:hidden 的 HTML 词云盘，换成手绘便签后要放开高度 */
+body.hand .ins-cloud2.mc-slot{height:auto;overflow:visible}
+/* 性格坐标：原容器自带宽高比与描边，换成手绘方格纸后交给 SVG 自己撑 */
+/* 12-09：用户说手绘坐标图可以参考常规的大小——常规 .qc-plot 是正方 1/1，
+   之前手绘设成 auto 让 SVG 按自己的 520×420 撑开，显得又大又扁。改回 1/1、居中。 */
+body.hand .qc-plot.mc-slot{border:0;background:transparent;aspect-ratio:520/440;overflow:visible;padding:0;display:flex;align-items:center;justify-content:center}
+body.hand .qc-plot.mc-slot svg.mc-svg{max-width:100%;width:100%;height:auto}
+body.hand .qc-gcard .mc-note{margin:4px 0 8px;font-size:12px;text-align:center}
+body.hand .mc-slot svg.mc-svg{width:100%;height:auto;display:block;border-radius:10px}
+body.hand .mc-note{font-size:13.5px;line-height:1.65;color:var(--accent-d);margin:8px 2px 14px;min-height:1.7em}
+body.hand .mc-slot text.it,body.hand .mc-slot text.cap{font-family:'HandKuaiLe',sans-serif;letter-spacing:1px}
+body.hand .mc-slot text.ser{font-family:'HandKuaiLe',sans-serif;font-weight:700;letter-spacing:1px}
+body.hand .mc-slot .p{cursor:pointer}
+body.hand .mc-slot .p:hover{filter:brightness(1.03)}
+body.hand .mc-slot .p.on{transform:translate(var(--dx,0),var(--dy,0));transition:transform 160ms ease}
+body.hand .mc-slot ~ #rungLegend,body.hand #hoursChart.mc-slot ~ .mon-note{display:none}
+/* 手绘卡接管后，隐藏被替代的旧版图表内容（保留卡片标题） */
+body.hand .hand-hide{display:none!important}
+/* 12-09：用户要「偏爱几点翻书」手绘也有常规那四个数据卡——之前整条 nr-quad 被隐藏了，
+   现在恢复；只去掉玫瑰图下面那句重复的小字（手绘卡自带说明）。 */
+body.hand #clockHost.mc-slot ~ .nr-pills-text{display:none}
+
+/* 手绘风里，被手绘卡替代的原图先收起来；切回常规自动显示 */
+body.hand [data-hand-hide]{display:none!important}
+.mc-fig{display:none}
+/* 12-12：三种读法常规版也用 .mc-fig 宿主，常规主题下要显示 */
+.jnormal-host{display:block;width:100%;margin:10px 0 6px;grid-column:1/-1}
+body.hand .jnormal-host{display:none}
+body.hand .mc-fig{display:block;width:100%;flex:1 1 100%;margin:2px 0 6px}
+body.hand .mc-fig svg{display:block;width:100%;height:auto}
+/* 12-11：洞察页的格子是 grid，插进去的手绘图要整行占满，别被压成半格 */
+body.hand .ins-bento > .mc-fig{grid-column:1/-1;margin:0}
+/* 手工插入的说明文字也是 grid 子项，不跨列就会被挤成半格 */
+body.hand .ins-bento > .mc-note{grid-column:1/-1;margin:0 2px 4px}
+/* 12-08 第二批：甜甜圈接管「眼睛与耳朵」的圆环、四条光谱接管四维刻度条 */
+body.hand .ear-donut{display:none}
+body.hand .pf-meter{display:none}
+/* 同心圆已回归常规版式（只换字体与颜色）；卡片上的小字副标题也照常规显示。
+   12-09：用户说「同心圆上面这个数据卡片在方框里排版不对、很歪」——sb-hd 是
+   display:flex + justify-between，手绘体字宽比宋体大，标题和右侧副标题挤到同一行会歪。
+   改成标题独占一行、副标题落到下一行左对齐，圈也站满宽度。 */
+body.hand .ring-cloud{max-width:none;margin:8px 0 2px}
+body.hand #ringCard .sb-hd{display:block}
+body.hand #ringCard .sb-t{display:block;line-height:1.45}
+body.hand #ringCard .sb-sub{display:block;text-align:left;margin-top:3px}
+/* 洞察页顶上那摞书：手绘版替掉原来的 HTML 摞书与标尺 */
+body.hand .yr-tower .yt-stage{display:block;height:auto;max-width:none;margin:10px 0 2px}
+.mc-tower{display:none}
+body.hand .yr-tower .yt-stage .mc-tower{display:block;width:100%;padding:0 2px}
+body.hand .yr-tower .yt-stage .mc-tower svg{width:100%;height:auto;display:block}
+body.hand .yr-tower .yt-stack,body.hand .yr-tower .yt-ruler,body.hand .yr-tower .yt-anno{display:none!important}
+body.hand .yr-tower{min-height:auto;padding-bottom:22px}
+/* 甜甜圈占满一整行，信息块落到它下面（否则 flex 不换行会把文字挤成一列） */
+body.hand .ear-wrap{flex-wrap:wrap;gap:12px}
+body.hand #earHandHost{flex:0 0 100%;width:100%;margin:0}
+body.hand .ear-info{flex:1 1 100%;width:100%}
+/* 12-19：小时数已并入甜甜圈图下说明（像披萨写在注释旁），ear-info 里的两行数字重复——
+   手绘下收起重复的两行，只留提示语；并收紧卡片底部留白。 */
+body.hand .ear-info .ear-line{display:none}
+body.hand .ear-info{gap:4px}
+body.hand .ears-card .nr-div{margin:8px 0 6px}
+body.hand .ears-card .nr-lead{margin-bottom:2px}
+/* 每月读完本数：只作月份节奏小记，视觉上收一档，别抢上方单本书分析主图 */
+body.hand #monthBooksCard{margin-top:12px;padding:15px 16px 14px}
+body.hand #monthBooksCard .sb-hd{margin-bottom:8px}
+body.hand #monthBooksCard .sb-t{font-size:14px;color:var(--ink2)}
+body.hand #lolliHost,body.hand #manhattanHost{max-width:330px;margin:0 auto;padding:0 4px}
+body.hand #monthBooksCard .mb-sep{max-width:240px;height:1px;background:var(--line);opacity:.45;margin:3px auto 2px}
+body.hand #monthBooksCard .mc-note{font-size:12px;margin:2px auto 8px;text-align:center}
+body.hand .cal-legend,body.hand .star-cap,body.hand .star-legend{display:none}
+body.hand .rung-legend{display:none}
+
+/* ── 手绘卡动起来（12-08 补）─────────────────────────────────
+   官方 gallery 的动效不是 JS 逐帧画的，是 page.html 里这几组 @keyframes
+   加在 <g class="mv xxx"> 上——引擎的 MOVE('fall'|'steam'|…) 就是输出这种组。
+   把 draw 搬进站时只搬了画法、漏了这段 CSS，于是 markup 在、动作不在。
+   数值与官方一字不差，仅加 mc 前缀，避免和四季背景的 leaf/snow 撞名。 */
+body.hand .mc-svg .mv{transform-box:fill-box;transform-origin:50% 50%}
+body.hand .mc-svg .steam{animation:mcSteam 3.2s ease-in-out infinite}
+@keyframes mcSteam{0%,100%{opacity:.25;transform:translateY(3px)}50%{opacity:1;transform:translateY(-3px)}}
+body.hand .mc-svg .buzz{animation:mcBuzz 1.6s ease-in-out infinite}
+@keyframes mcBuzz{0%,100%{transform:translate(0,0)}25%{transform:translate(1.6px,-1.8px)}50%{transform:translate(-1px,1.4px)}75%{transform:translate(1.8px,1px)}}
+body.hand .mc-svg .fall{animation:mcFall 1.5s linear infinite}
+@keyframes mcFall{from{transform:translateY(-7px);opacity:0}25%{opacity:1}75%{opacity:1}to{transform:translateY(9px);opacity:0}}
+body.hand .mc-svg .flick{animation:mcFlick 1.9s ease-in-out infinite}
+@keyframes mcFlick{0%,100%{transform:scale(1,1)}40%{transform:scale(.9,1.12)}70%{transform:scale(1.07,.92)}}
+body.hand .mc-svg .sway{animation:mcSway 4.4s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes mcSway{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+body.hand .mc-svg .drift{animation:mcDrift 5s ease-in-out infinite}
+@keyframes mcDrift{0%,100%{transform:translateY(2px)}50%{transform:translateY(-3px)}}
+body.hand .mc-svg .turn{animation:mcTurn 40s linear infinite}
+@keyframes mcTurn{to{transform:rotate(360deg)}}
+/* 悬停/点按某个部件时，红笔圈淡淡出现 */
+body.hand .mc-svg .halo{animation:mcIn .25s ease both}
+@keyframes mcIn{from{opacity:0}}
+/* 同一张卡里同时「抬起来」的那块，其余部件淡下去——官方就是这套 */
+body.hand .mc-svg.mc-live .p:not(.on){opacity:.36}
+body.hand .mc-svg .p{transition:opacity .18s,transform .22s cubic-bezier(.3,.8,.3,1)}
+/* 划出屏幕就暂停，省电也省帧 */
+body.hand .mc-svg.mc-off .mv{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){body.hand .mc-svg .mv{animation:none}}
+
+/* ── 章节序号与框线：手绘版（12-08 夜）────────────────────────
+   序号不再是实心色块，改成红笔随手圈的一个圈，号码写在圈里；
+   分隔线换成铅笔划的一道，粗细不匀、略有起伏。
+   都是 data-URI 小图，不引外部资源，也不改任何布局尺寸。 */
+/* 圈用「笔迹蒙版 + 背景色」画：形状仍是手绘那两道抖线，颜色取 --accent，
+   所以春绿/夏青/秋胭脂/冬雪蓝会自动跟着换，不再写死朱砂。 */
+body.hand{--hand-ring32:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16.4 4.6C24.2 4 29 9.2 29.2 16c.2 7.2-5.8 12-13 11.9-7-.1-12.4-5-12.3-11.8C4 9.2 8.8 5 16.4 4.6Z' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' opacity='.72'/%3E%3Cpath d='M15.8 3.9C23.8 3.4 29.6 8.6 29.7 15.7' fill='none' stroke='%23000' stroke-width='1.1' stroke-linecap='round' opacity='.4'/%3E%3C/svg%3E")}
+body.hand .rpt-chap{gap:10px}
+/* 手绘风吸顶章标题：纸底 + 手绘不规则圆角/描边 */
+body.hand .chap-stuck{background:var(--paper);border:1.2px solid var(--hc2);border-radius:var(--hand-r2);box-shadow:none;padding:8px 11px}
+body.hand .rpt-chap .no{
+  position:relative;
+  width:34px;height:34px;flex:none;border-radius:0;background:none;background-image:none;
+  color:var(--accent-d);font-size:15px;line-height:1;font-weight:400;
+  font-family:var(--font-title);letter-spacing:.5px;
+  transform:rotate(-3.5deg);text-indent:.5px
+}
+body.hand .rpt-chap .no::before{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:var(--accent);
+  -webkit-mask-image:var(--hand-ring32);mask-image:var(--hand-ring32);
+  -webkit-mask-size:100% 100%;mask-size:100% 100%;
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  -webkit-mask-position:center;mask-position:center
+}
+body.hand .rpt-chap .no:nth-child(odd){transform:rotate(3deg)}
+body.hand .rpt-chap .rule{
+  height:8px;flex:1;margin-left:6px;
+  background-color:var(--accent);opacity:.78;
+  -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='8' viewBox='0 0 88 8'%3E%3Cpath d='M0 4.6C11 3.7 22 5.3 33 4.4S55 5.1 66 4.3c7-.5 14 .4 22 .2' fill='none' stroke='%23000' stroke-width='1.15' stroke-linecap='round'/%3E%3Cpath d='M2 5.6c10-.6 19 .5 28-.1' fill='none' stroke='%23000' stroke-width='.7' stroke-linecap='round' opacity='.5'/%3E%3C/svg%3E");
+  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='8' viewBox='0 0 88 8'%3E%3Cpath d='M0 4.6C11 3.7 22 5.3 33 4.4S55 5.1 66 4.3c7-.5 14 .4 22 .2' fill='none' stroke='%23000' stroke-width='1.15' stroke-linecap='round'/%3E%3Cpath d='M2 5.6c10-.6 19 .5 28-.1' fill='none' stroke='%23000' stroke-width='.7' stroke-linecap='round' opacity='.5'/%3E%3C/svg%3E");
+  -webkit-mask-repeat:repeat-x;mask-repeat:repeat-x;-webkit-mask-position:left 3px;mask-position:left 3px;-webkit-mask-size:240px 8px;mask-size:240px 8px
+}
+body.dark.hand .rpt-chap .rule{opacity:.85}
+/* 框线：足迹页的大卡片也换成手绘纸边（不规整圆角 + 铅笔描边） */
+body.hand .sb-card{border:1.5px solid var(--line);border-radius:var(--hand-r);box-shadow:none}
+/* 12-10 二版：四季偏爱四张卡改成「撕纸边」——像从本子上手撕下来的纸片，
+   用锯齿状遮罩把卡本身裁成毛边，加纸厚投影；不再是笔画出来的方框 */
+  background:var(--spbg);
+  filter:drop-shadow(0 1.2px 1.4px rgba(74,64,56,.16));
+  -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 140' preserveAspectRatio='none'%3E%3Cpath d='M3 9 L16 3 L25 11 L42 5 L48 13 L64 7 L71 2 L87 11 L100 6 L107 12 L122 4 L129 10 L144 3 L153 13 L168 7 L174 2 L189 10 L197 5 L196 27 L199 43 L193 59 L198 75 L191 91 L197 107 L193 123 L188 136 L171 139 L155 131 L139 138 L123 130 L107 137 L91 129 L75 136 L59 128 L43 135 L27 127 L12 134 L3 136 L5 119 L0 104 L6 88 L1 72 L7 56 L2 40 L8 24 Z' fill='white'/%3E%3C/svg%3E");
+  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 140' preserveAspectRatio='none'%3E%3Cpath d='M3 9 L16 3 L25 11 L42 5 L48 13 L64 7 L71 2 L87 11 L100 6 L107 12 L122 4 L129 10 L144 3 L153 13 L168 7 L174 2 L189 10 L197 5 L196 27 L199 43 L193 59 L198 75 L191 91 L197 107 L193 123 L188 136 L171 139 L155 131 L139 138 L123 130 L107 137 L91 129 L75 136 L59 128 L43 135 L27 127 L12 134 L3 136 L5 119 L0 104 L6 88 L1 72 L7 56 L2 40 L8 24 Z' fill='white'/%3E%3C/svg%3E");
+  -webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+/* 撕纸片里不再画逐条横线——纸条上排满横线反而像表格，靠行距分开更干净 */
+body.hand .sb-card.wide.hero-chart{border-color:var(--line)}
+/* 卡内小标题下面那道细线，也换成铅笔道 */
+body.hand .mb-sep{background:none!important;height:8px!important;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='8' viewBox='0 0 240 8'%3E%3Cpath d='M0 4.5 C30 3.4 60 5.6 90 4.4 S150 5.5 180 4.3 C205 3.6 225 4.9 240 4.5' fill='none' stroke='%23968d80' stroke-width='1.1' stroke-linecap='butt'/%3E%3C/svg%3E")!important;
+  background-repeat:repeat-x!important;background-size:240px 8px!important;opacity:.8}
+
+/* 手绘里的小分隔线：问题三条、那些特别的书——横线换成铅笔随手一划 */
+body.hand{--handline:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='8' viewBox='0 0 240 8'%3E%3Cpath d='M0 4.5 C30 3.4 60 5.6 90 4.4 S150 5.5 180 4.3 C205 3.6 225 4.9 240 4.5' fill='none' stroke='%23968d80' stroke-width='1.05' stroke-linecap='butt'/%3E%3C/svg%3E")}
+body.hand .q-merge{background:none}
+body.hand .q-lines{border-top:0;padding-top:2px;background-image:var(--handline);background-repeat:repeat-x;background-position:left top;background-size:240px 8px}
+body.hand .q-line{border-bottom:0;padding:11px 0 13px;background-image:var(--handline);background-repeat:repeat-x;background-position:left bottom;background-size:240px 8px}
+body.hand .q-line:last-child{background:none}
+/* 12-12：对开书页在手绘下是两张微微错开的手撕纸 + 手绘书脊 */
+body.hand .zf-spread{align-items:center}
+body.hand .zf-end{border:1px solid var(--line);background:var(--paper);box-shadow:none;padding:11px 12px 10px}
+body.hand .zf-end-l{border-right:0;border-radius:var(--hand-r) 4px 5px var(--hand-r);border-top:2px solid var(--accent-d)}
+body.hand .zf-end-r{border-left:0;border-radius:4px var(--hand-r) var(--hand-r) 5px;border-top:2px solid var(--hc3)}
+body.hand .zf-spread .zf-end:first-child{transform:rotate(-.9deg) translateY(1px)}
+body.hand .zf-spread .zf-end:last-child{transform:rotate(.8deg) translateY(-1px)}
+body.hand .zf-end-tag,body.hand .zf-end-val{font-family:var(--font-title);font-weight:400}
+body.hand .zf-end-val{color:var(--accent-d)}
+body.hand .zf-spine{background:var(--hand-paper);border-left:1px dashed var(--line);border-right:1px dashed var(--line)}
+body.hand .zf-spine::after{border-left:1px dashed var(--line);transform:rotate(2deg)}
+/* 词典词条手绘版 */
+body.hand .zf-lx-w b{font-family:var(--font-title);font-weight:400;letter-spacing:1px}
+body.hand .zf-lx-s{font-family:var(--font-title);font-size:12px;line-height:1.95}
+body.hand .zf-lx-v{font-family:var(--font-title);font-weight:400;color:var(--accent-d);font-size:14px}
+body.hand .zf-lx-e{border-top:1px dashed var(--line)}
+body.hand .zf-lx-n{color:var(--accent-d)}
+/* 问题序号：同一套笔迹蒙版，颜色跟着季节走 */
+body.hand{--hand-ring24:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='12' rx='10' ry='9.4' fill='none' stroke='%23000' stroke-width='1.3' opacity='.7' transform='rotate(-8 12 12)'/%3E%3C/svg%3E")}
+body.hand .q-line .qm{position:relative;width:22px;height:22px;line-height:21px;border-radius:0;background:none;color:var(--accent-d);font-weight:400;font-size:14px;
+  font-family:var(--font-title);transform:rotate(-2deg);
+  background-image:none}
+body.hand .q-line .qm::before{
+  content:'';position:absolute;inset:-1px;pointer-events:none;
+  background:var(--accent);
+  -webkit-mask-image:var(--hand-ring24);mask-image:var(--hand-ring24);
+  -webkit-mask-size:100% 100%;mask-size:100% 100%;
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  -webkit-mask-position:center;mask-position:center
+}
+body.hand .q-line .qm:nth-child(even){transform:rotate(3deg)}
+/* 手绘横线随四季：data-URI 吃不进 CSS 变量，四季各备一根带色的手绘线（色值照常规 --accent） */
+body.hand.theme-spring{--handline:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='8' viewBox='0 0 240 8'%3E%3Cpath d='M0 4.5 C30 3.4 60 5.6 90 4.4 S150 5.5 180 4.3 C205 3.6 225 4.9 240 4.5' fill='none' stroke='%23769e86' stroke-width='1.05' stroke-linecap='butt'/%3E%3C/svg%3E")}
+body.hand.theme-summer{--handline:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='8' viewBox='0 0 240 8'%3E%3Cpath d='M0 4.5 C30 3.4 60 5.6 90 4.4 S150 5.5 180 4.3 C205 3.6 225 4.9 240 4.5' fill='none' stroke='%23d4bf68' stroke-width='1.05' stroke-linecap='butt'/%3E%3C/svg%3E")}
+body.hand.theme-autumn{--handline:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='8' viewBox='0 0 240 8'%3E%3Cpath d='M0 4.5 C30 3.4 60 5.6 90 4.4 S150 5.5 180 4.3 C205 3.6 225 4.9 240 4.5' fill='none' stroke='%23b7784e' stroke-width='1.05' stroke-linecap='butt'/%3E%3C/svg%3E")}
+body.hand.theme-winter{--handline:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='8' viewBox='0 0 240 8'%3E%3Cpath d='M0 4.5 C30 3.4 60 5.6 90 4.4 S150 5.5 180 4.3 C205 3.6 225 4.9 240 4.5' fill='none' stroke='%237e94a9' stroke-width='1.05' stroke-linecap='butt'/%3E%3C/svg%3E")}
+
+/* 同心圆书名的三种字（A 圆体 / B 宋体 / C 快乐体），靠 __MC_RING_FONT__ 切 */
+body.hand .mc-slot text.rser{font-family:'HandKuaiLe','975Maru',sans-serif;letter-spacing:.5px;font-weight:400}
+body.hand .mc-slot text.rk{font-family:'HandKuaiLe',sans-serif;letter-spacing:.5px}
+
+/* 手绘地图：只在 hand 主题下顶替原点阵图，常规主题原样不动 */
+.mc-map{display:none}
+/* 12-23：地图向卡片两侧各探出 10px、框高贴合 viewBox 比例，让地图更饱满不再浮在空白里 */
+body.hand .mc-map{display:block;width:calc(100% + 20px);margin:0 -10px;padding:0;overflow:hidden}
+body.hand .mc-map svg{width:100%;height:228px;display:block}
+body.hand #mapCard .map-atmos{display:none}
+/* 12-23：手绘地图卡与整页纸色一致，不再浮出一块异色底 */
+body.hand .map-host-card{background:var(--hand-paper)!important}
+
+/* 国内手绘地图：和世界那张同宽，只在 hand + 国内视角时出现 */
+.mc-map-cn{display:none}
+body.hand .mc-map-cn{display:block;width:calc(100% + 20px);margin:0 -10px;padding:0;overflow:hidden}
+body.hand .mc-map-cn svg{width:100%;height:228px;display:block}
+
+/* 12-11：常规主题也用圆润线条+点阵地图（st_map_clean/st_mapcn_clean），与手绘同款几何。
+   默认显示、手绘主题下让位（display:none）；JS 里的 inline display 只管世界/国内视角切换。 */
+.mc-map-clean,.mc-map-cn-clean{display:block;width:calc(100% + 20px);margin:0 -10px;padding:0;overflow:hidden}
+.mc-map-clean svg,.mc-map-cn-clean svg{width:100%;height:228px;display:block}
+body.hand .mc-map-clean,body.hand .mc-map-cn-clean{display:none}
+
+/* 12-09：成就详情——用户说「手绘点开后不需要框，常规外面就没有框」。
+   只去掉描边与投影，纸底必须保留（--hand-paper）：上一版把 background 设成 transparent，
+   文字直接叠在背后页面上、几乎看不清。现在是无边框的米色纸面，跟常规观感一致。 */
+body.hand .ac-modal .ac-sheet{border:0;box-shadow:none;background:var(--hand-paper)}
+/* 明信片放大查看器：手绘下不再给糖霜梦/明信片图片套第二层方框 */
+body.hand .pc-frame{padding:0;background:transparent;border-radius:3px;box-shadow:none}
+body.hand .pc-frame::after{display:none}
+/* 奖杯陈列室 / 猫头鹰棚屋展开后：头卡下方不再留一道变浅的框线 */
+body.hand .room.open .room-hd{border-bottom-color:transparent}
+body.hand .room.open .room-body{background:transparent;box-shadow:none}
+body.hand .ac-modal{background:rgba(42,35,30,.48)}
+body.dark.hand .ac-modal{background:rgba(0,0,0,.68)}
+
+/* 常规配色下，手绘产物一律不显示（防止切主题后残留） */
+body:not(.hand) .mc-svg,
+body:not(.hand) .mc-fig,
+body:not(.hand) .mc-map,
+body:not(.hand) .mc-map-cn,
+body:not(.hand) .mc-tower,
+body:not(.hand) .mc-hnote{display:none!important}
+/* 12-11 例外：常规地图已换成细线淡彩卡（也是 MC 渲染的 .mc-svg），必须放行，
+   否则被上面那条 !important 一起藏掉，卡片塌成一条。 */
+body:not(.hand) .mc-map-clean svg.mc-svg,
+body:not(.hand) .mc-map-cn-clean svg.mc-svg{display:block!important}
+/* 常规地图的点击热区也要有「能点」的反馈（原来 cursor:pointer 只写在 body.hand 下） */
+body:not(.hand) .mc-slot .p{cursor:pointer;transition:opacity .18s}
+body:not(.hand) .mc-slot .p:hover{opacity:.84}
+
+/* ===== 12-10 行距统一：撤掉 12-09 的正文字号提档。
+   小奶泡字形已 ×1.25（字面率 71.7%→89.6%，与常规齐平），再提字号就是重复放大，
+   导致手绘正文比常规大 18~25%、行距对不上。撤掉后字号/行距与常规主题完全一致。 ===== */
+
+/* 12-12：手绘下反复追问的数字高亮别用印刷感圆角灰块，换成淡彩手抖底 + 不规则圆角 */
+body.hand .nhi{
+  background:var(--soft);
+  color:var(--accent-d);
+  border-radius:9px 5px 10px 6px / 6px 9px 5px 10px;
+  padding:0 4px 1px;
+  font-weight:600;
+  box-shadow:inset 0 -2px 0 -1px var(--accent);
+}
+body.dark.hand .nhi{background:rgba(255,255,255,.09);box-shadow:inset 0 -2px 0 -1px var(--accent);}
+/* 12-12：成就页房间卡（猫头鹰棚屋/奖杯陈列室）外层 .room 不再描边——
+   .room-hd 自身已有 1px 边框，两层叠加成「框中框」；去掉外层只留一层。 */
+body.hand .room{border:0;box-shadow:none;background:transparent}
+body.hand .room.open{box-shadow:none}
+/* .room-hd 自带 border + var(--sh) 阴影，改成单层描边；阴影会造成第二条淡边的错觉 */
+body.hand .room-hd{box-shadow:none;border:1px solid var(--line);background:var(--paper)}
+body.hand .room.open .room-hd{box-shadow:none}
+
+/* ===== 12-12 R32：手绘力度再放大一档 =====
+   上一版只把圆角改得不规则，远看仍是「规整卡片」。这一版加深铅笔边、加大角差、
+   给小控件一点点手抖错位；全部只改质感，不改尺寸/布局，常规主题完全不受影响。 */
+body.hand{--hand-r2:22px 13px 25px 15px / 15px 23px 13px 21px}
+/* 卡片：更粗一轮的铅笔描边 + 跨度更大的不规则角 */
+body.hand .sb-card,body.hand .map-card,body.hand .hl-card,body.hand .ins-card{
+  border:1.8px solid var(--hc2);
+  border-radius:var(--hand-r2);
+  box-shadow:none
+}
+/* 原版无边框的容器：只改不规则圆角，不描边、不投影 */
+body.hand .ncard,body.hand .qc-card,body.hand .stats-board,body.hand .sb-kpi,
+body.hand .mon-wrap,body.hand .cloud-box{
+  border:0;border-radius:var(--hand-r2);box-shadow:none
+}
+/* 卡片内那圈极淡的 inset 描边与外框叠成双线，直接去掉 */
+body.hand :where(.map-card,.room,.hl-card)::after{display:none}
+/* 12-19：地图卡的外层蓝框与地图自身的框叠成两层，去掉外层、只留地图一层 */
+body.hand #sec-insight .map-card,body.hand .ins-card > .map-card{border:0}
+/* 12-19：保留外层 ins-card 大框（手绘纸卡），只去掉内层 .map-card 的框；统计条仍贴大框内底部 */
+/* 小按钮/标签：角差拉大、描边加深，奇偶轻微歪一点像手写贴纸 */
+body.hand .chip,body.hand .mon-tab,body.hand .yr-tab,body.hand .seg-b,
+body.hand .tog,body.hand .act.ghost,body.hand .rev-tab{
+  border:0;
+  border-radius:11px 7px 12px 8px / 8px 12px 7px 11px
+}
+body.hand .chip:nth-child(odd),body.hand .mon-tab:nth-child(odd),
+body.hand .yr-tab:nth-child(odd),body.hand .seg-b:nth-child(odd){transform:rotate(-.9deg)}
+body.hand .chip:nth-child(even),body.hand .mon-tab:nth-child(even),
+body.hand .yr-tab:nth-child(even),body.hand .seg-b:nth-child(even){transform:rotate(.8deg)}
+body.hand .nav-item{border-radius:12px 8px 13px 9px / 9px 13px 8px 12px}
+body.hand .path-seg-btn,body.hand .rev-seg-btn,body.hand .map-seg-btn,
+body.hand .yr-seg-btn,body.hand .qc-seg button,body.hand .route-seg-btn{
+  border:0;
+  border-radius:11px 7px 12px 8px / 8px 12px 7px 11px
+}
+body.hand .path-seg-btn:nth-child(odd),body.hand .rev-seg-btn:nth-child(odd),
+body.hand .map-seg-btn:nth-child(odd),body.hand .yr-seg-btn:nth-child(odd){transform:rotate(-.8deg)}
+body.hand .path-seg-btn:nth-child(even),body.hand .rev-seg-btn:nth-child(even),
+body.hand .map-seg-btn:nth-child(even),body.hand .yr-seg-btn:nth-child(even){transform:rotate(.7deg)}
+/* 分段控件的白色滑块：更明显的手画角 */
+/* 12-13 R36：白色滑块跟随切换——倾斜不能盖掉 .to-* 的 translateX。
+   把 rotate 放到内层伪元素/或叠加在 .to-* 上：这里用 scale+border-radius 保持手绘角，
+   位移交给 app.css 的 .to-explore/.to-insight/.to-cn/.to-month；倾斜改用 skew 避免覆盖 transform。 */
+body.hand .path-seg-thumb,body.hand .yr-seg-thumb,body.hand .map-seg-thumb,body.hand .rev-seg-thumb{
+  border-radius:12px 8px 13px 9px / 9px 13px 8px 12px;
+  box-shadow:none;
+  border:1px solid color-mix(in srgb,var(--line) 70%,transparent)
+}
+/* 12-13 R38：白色滑块只保留一层描边，去掉 ::after 的第二层圈（用户说「按钮双层框」） */
+body.hand .path-seg-thumb::after,body.hand .yr-seg-thumb::after,
+body.hand .map-seg-thumb::after,body.hand .rev-seg-thumb::after{display:none!important}
+/* 图表里的小条与小色块不再齐刷刷的圆角矩形 */
+body.hand .hc-bar,body.hand .rung,body.hand .dots-mini i,
+body.hand .rc-legend i,body.hand .rung-legend i{
+  border-radius:5px 2px 4px 3px / 3px 5px 2px 4px
+}
+body.hand .rc-span{border-radius:7px 3px 6px 4px / 4px 7px 3px 6px}
+body.hand input[type=text],body.hand select{
+  border-radius:10px 7px 11px 8px / 8px 11px 7px 10px
+}
+
+/* ===== 12-12 R33：页面级「大框」也换成手绘纸框 =====
+   之前只把手感做到卡片和小按钮，整页那块白底大卡还是规整圆角矩形。
+   这里把四角差拉到一眼能看出是手画的，并给纸底加极淡颗粒。 */
+body.hand{--hand-page-r:38px 15px 30px 20px / 18px 36px 16px 31px}
+body.hand .sb-card,body.hand .map-card,body.hand .cover-hero,
+body.hand .netg-card,body.hand .about-card{
+  border:2px solid var(--hc2);
+  border-radius:var(--hand-page-r);
+  box-shadow:none
+}
+/* 原版无边框的大容器：不新增边框、不加阴影，只保留手绘纸角 */
+body.hand .all-panel,body.hand .path-pane,body.hand .pc-card,
+body.hand .pick-card,body.hand .hero-card,body.hand .rc-bookcard{
+  border:0;border-radius:var(--hand-page-r);box-shadow:none
+}
+/* 大卡片轻微歪一点，像一张随手贴上去的纸；不影响文字可读性 */
+body.hand .sb-card:nth-of-type(odd),body.hand .map-card:nth-of-type(odd),
+body.hand .path-pane:nth-of-type(odd){transform:rotate(-.25deg)}
+body.hand .sb-card:nth-of-type(even),body.hand .map-card:nth-of-type(even),
+body.hand .path-pane:nth-of-type(even){transform:rotate(.2deg)}
+/* 纸底颗粒与页面一致，避免大块纯白把整体手绘感拉回印刷感 */
+body.hand .sb-card,body.hand .map-card,body.hand .cover-hero,
+body.hand .pick-card,body.hand .about-card{
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .34 0 0 0 0 .24 0 0 0 .035 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0) 55%)
+}
+
+/* ===== 12-12 R34：按用户口径收口 =====
+   ① 原版无框的元素一律不新增边框；② 手绘框不加任何阴影；
+   ③ 补全点名区域的手绘化：抽书按钮、等级/头像框、猫头鹰棚屋与奖杯陈列室头卡。 */
+/* 抽书按钮：原版无边框 → 不描边，只改手绘纸角、去光泽与投影 */
+body.hand .draw-btn{
+  border:0;
+  border-radius:26px 18px 28px 17px / 18px 27px 16px 26px;
+  box-shadow:none;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 88%,var(--hand-paper)),var(--accent-d));
+  transform:rotate(-.35deg)
+}
+body.hand .draw-btn::after{display:none}
+body.hand .draw-btn:hover{box-shadow:none;transform:translateY(-2px) rotate(-.35deg)}
+body.hand .draw-btn:active{box-shadow:none}
+/* 等级徽章：原版无框 → 只做明显不规则手绘角，不新增描边 */
+body.hand .bk2-lv{border:0!important;border-radius:14px 6px 16px 8px / 8px 15px 6px 13px!important;transform:rotate(-2deg)}
+/* 头像框：原版有 2px 边框 → 改成手绘铅笔圈，不加阴影 */
+body.hand .bk2-cat,body.hand .bk2-cat-txt{
+  border-radius:48% 52% 46% 54% / 54% 46% 52% 48%!important;
+  box-shadow:none!important
+}
+body.hand .bk2-cat-txt{border:2px solid color-mix(in srgb,var(--ink2) 55%,var(--bk-ring))!important;transform:rotate(-2deg)}
+/* 段位卡头：原版有边框 → 手绘纸角 + 加深铅笔边，不加阴影 */
+body.hand .bk2-head{
+  border:1.3px solid var(--hc2)!important;
+  border-radius:30px 18px 26px 20px / 20px 28px 17px 27px!important;
+  box-shadow:none!important
+}
+/* 猫头鹰棚屋 / 奖杯陈列室头卡：原版有框 → 加强手绘纸框，去掉重投影 */
+body.hand .room-hd{
+  border:1.6px solid var(--hc2)!important;
+  border-radius:22px 14px 24px 16px / 16px 23px 14px 21px!important;
+  box-shadow:none!important
+}
+body.hand .room.open .room-hd{
+  border-radius:22px 14px 24px 16px / 16px 23px 14px 21px!important;
+  box-shadow:none!important
+}
+/* 悬停态也别冒出印刷感投影（原版 :hover 的特异性比上面的 :where 规则高） */
+body.hand .bk2-head:hover,body.hand .bk2-st:hover,body.hand .ae-card:hover,
+body.hand .pc-nation-card:hover,body.hand .tl-card:hover,body.hand .pc-journal:hover,
+body.hand .map-card:hover,body.hand .sb-card:hover,body.hand .cover-hero:hover,
+body.hand .about-card:hover,body.hand .netg-card:hover{box-shadow:none}
+/* 补漏：原版自带的面板浮条阴影、标签与装饰阴影，手绘下一并去掉 */
+body.hand .all-panel,body.hand .map-chapnav.seg-fixed,body.hand .chip,
+body.hand .chip:hover,body.hand .hero-badge,body.hand .dom-acc-panel,
+body.hand .path-intro,body.hand .path-card{box-shadow:none}
+/* 抽屉面板的原版规则是 body.drawer-mode .all-panel（与上面同特异度），需再加一层 hand 才能压过 */
+body.hand.drawer-mode .all-panel{box-shadow:none}
+
+/* ===== R36 手绘补漏（12-13，与 index.html 内联同步） ===== */
+/* ===== R36 手绘补漏（12-13）===== */
+/* 首页左上角「冬天」季节标签：原版有 0.5px 描边 → 手绘不规则纸角 */
+body.hand .ch-season,body.hand .hero-badge{
+  border-radius:14px 7px 15px 8px / 8px 14px 7px 13px!important;
+  border:1.3px solid var(--hc2)!important;
+  box-shadow:none!important;transform:rotate(-1deg);font-family:var(--font-title)!important;font-weight:400
+}
+body.hand .hero-badge{background:var(--soft)!important}
+/* 首页 447/40/294 三块之间的两道竖线 + 底部分隔线 → 手绘抖线 */
+body.hand .kh-right{border-left:0!important;position:relative;padding-left:20px!important}
+body.hand .kh-right::before{content:'';position:absolute;left:2px;top:2px;bottom:2px;width:8px;
+  background-color:var(--line);-webkit-mask-image:var(--hand-vline);mask-image:var(--hand-vline);
+  -webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+/* 首页 447/40/294 是 .ch-stats 里的三个 .ch-stat，分隔线是 border-left */
+body.hand .ch-stat{border-left:0!important;position:relative}
+body.hand .ch-stat:not(:first-child)::before{content:'';position:absolute;left:6px;top:2px;bottom:2px;width:12px;
+  background-color:var(--line);opacity:.85;
+  -webkit-mask-image:var(--hand-vline);mask-image:var(--hand-vline);
+  -webkit-mask-size:100% 100%;mask-size:100% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+body.hand .kpi-hero{border-bottom:0!important;position:relative}
+body.hand .kpi-hero::after{content:'';position:absolute;left:2px;right:2px;bottom:7px;height:8px;
+  background-color:var(--line);opacity:.8;
+  -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='8' viewBox='0 0 240 8'%3E%3Cpath d='M0 4.4C30 3.5 60 5.5 90 4.3S150 5.4 180 4.2C205 3.5 225 4.8 240 4.4' fill='none' stroke='%23000' stroke-width='1.05'/%3E%3C/svg%3E");
+  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='8' viewBox='0 0 240 8'%3E%3Cpath d='M0 4.4C30 3.5 60 5.5 90 4.3S150 5.4 180 4.2C205 3.5 225 4.8 240 4.4' fill='none' stroke='%23000' stroke-width='1.05'/%3E%3C/svg%3E");
+  -webkit-mask-repeat:repeat-x;mask-repeat:repeat-x;-webkit-mask-size:240px 8px;mask-size:240px 8px}
+body.hand{--hand-vline:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='120' viewBox='0 0 12 120'%3E%3Cpath d='M6 0C2 22 10 40 4 62S9 96 5 120' fill='none' stroke='%23000' stroke-width='1.2' stroke-linecap='round'/%3E%3C/svg%3E")}
+/* 最下面进度条 hn-bar / hn-fill → 手绘底槽 + 不规则填充 */
+body.hand .hn-bar{height:6px;background:var(--soft);border-radius:8px 5px 9px 6px / 6px 9px 5px 8px;border:1px solid color-mix(in srgb,var(--line) 75%,transparent);overflow:hidden}
+/* 手绘进度条比常规粗 6px，轮播点上边距补 3px，使「条底 → 点」行距与常规一致 */
+body.hand .hn-dots{margin-top:12px}
+body.hand .hn-fill{border-radius:8px 4px 7px 5px / 5px 8px 4px 7px;transform:rotate(-.6deg);transform-origin:left center}
+body.hand .hn-dot{border-radius:40% 60% 55% 45% / 55% 45% 60% 40%}
+body.hand .hn-dot.on{border-radius:50% 48% 52% 47% / 47% 52% 48% 51%}
+/* 地图世界/国内滑块：改用 left 位移，绕开 transform 在手绘主题下不生效的问题 */
+body.hand .map-seg-thumb.to-cn{left:calc(50% + 1px)!important;transform:none!important}
+body.hand .map-seg-thumb{transition:left 340ms cubic-bezier(.34,1.4,.64,1)}
+/* 12-22：滑块太规整——手绘角样式见文件末尾（需盖掉 930 行的 border:0!important） */
+/* 导读/拓展四按钮、分析按钮切换：白色滑块已修（见 theme.css）；按钮本身手绘角 */
+body.hand .path-seg-btn,body.hand .rev-seg-btn,body.hand .map-seg-btn,body.hand .yr-seg-btn,body.hand .qc-seg button{
+  font-family:var(--font-title)!important;font-weight:400
+}
+/* 下拉箭头（日历筛选 summary 的 i）→ 奶泡手势用字；展开弹层手绘纸框 + 横线抖线 */
+body.hand .rc-filter>summary i{font-family:var(--font-title)!important;font-size:13px!important}
+body.hand .rc-filter-pop{border:1.8px solid var(--hc2)!important;border-radius:16px 9px 17px 10px / 10px 16px 9px 15px!important;box-shadow:none!important;background:var(--hand-paper)!important}
+body.hand .rc-filter-pop .rc-fp-row,body.hand .rc-filter-pop label{border-radius:8px 5px 9px 6px / 6px 9px 5px 8px}
+body.hand .rc-filter-pop hr,body.hand .rc-fp-hr{border:0;height:6px;background-color:var(--line);
+  -webkit-mask-image:var(--handline);mask-image:var(--handline);-webkit-mask-repeat:repeat-x;mask-repeat:repeat-x;-webkit-mask-size:240px 8px;mask-size:240px 8px}
+/* 拓展四条领域筛选胶囊 → 手绘角 */
+body.hand .seg-b,body.hand .dom-acc .seg-b{border-radius:13px 7px 14px 8px / 8px 13px 7px 12px!important;border:1.3px solid var(--hc2)!important;box-shadow:none!important}
+/* 拓展四个筛选项 appt-tab → 手绘下划线（选中指示）/ 底色分隔线抖化 */
+body.hand .appt-tab{font-family:var(--font-title)!important;font-weight:400}
+body.hand .appt-tab.on::after{height:5px;border-radius:0;background-color:var(--accent);
+  -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='6' viewBox='0 0 80 6'%3E%3Cpath d='M0 3.4C14 2.6 28 4.2 42 3.2S66 4 80 3.3' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");
+  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='6' viewBox='0 0 80 6'%3E%3Cpath d='M0 3.4C14 2.6 28 4.2 42 3.2S66 4 80 3.3' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-size:100% 6px;mask-size:100% 6px;bottom:-2px}
+body.hand .appt-tabs{border-bottom:0;position:relative}
+body.hand .appt-tabs::after{content:'';position:absolute;left:0;right:0;bottom:0;height:6px;background-color:var(--line);opacity:.7;
+  -webkit-mask-image:var(--handline);mask-image:var(--handline);-webkit-mask-repeat:repeat-x;mask-repeat:repeat-x;-webkit-mask-size:240px 8px;mask-size:240px 8px}
+/* 下拉箭头（风琴 dom-acc-fold 三角）→ 奶泡手写 ∨，展开后横线手绘 */
+body.hand .dom-acc-fold{border:0!important;width:auto!important;height:auto!important;font-size:15px!important;line-height:1!important;
+  font-family:var(--font-title)!important;color:var(--ink2);background:none!important;
+  transform:rotate(0)!important;opacity:.85}
+body.hand .dom-acc-fold::after{content:'⌄';display:block;transform:translateY(-3px)}
+body.hand .dom-acc.open .dom-acc-fold{transform:rotate(180deg)!important}
+body.hand .dom-acc.open .dom-acc-fold::after{transform:translateY(3px)}
+body.hand .dom-leader{border-bottom:0!important;height:6px!important;margin:0 8px!important;background-color:var(--line);opacity:.6;
+  -webkit-mask-image:var(--handline);mask-image:var(--handline);-webkit-mask-repeat:repeat-x;mask-repeat:repeat-x;-webkit-mask-size:240px 8px;mask-size:240px 8px}
+/* 展开内容里的分节横线也手绘化 */
+body.hand .dom-acc-body .dom-why,body.hand .dom-acc-body .dom-step{border-top:0}
+body.hand .dom-acc-body hr,body.hand .dom-acc-body .dom-path-hd::after{height:6px;border:0;background-color:var(--line);
+  -webkit-mask-image:var(--handline);mask-image:var(--handline);-webkit-mask-repeat:repeat-x;mask-repeat:repeat-x;-webkit-mask-size:240px 8px;mask-size:240px 8px}
+/* 地图下三个数字框 10/40/15 → 手绘纸卡 */
+body.hand .stat-box{border:1.5px solid var(--hc2);border-radius:16px 8px 17px 9px / 9px 16px 8px 15px;background:var(--hand-paper);box-shadow:none;transform:rotate(-.5deg)}
+body.hand .stat-box:nth-child(2){transform:rotate(.6deg)}
+body.hand .stat-box:nth-child(3){transform:rotate(-.4deg)}
+/* 12-19：地图下那行统计是「一行淡字」，不要手绘纸卡边框/旋转/竖线——否则像表格，与地图不统一 */
+body.hand .map-stat.cum .stat-box{border:0!important;background:transparent!important;border-radius:0!important;transform:none!important;box-shadow:none!important}
+body.hand .map-stat.cum .stat-box+.stat-box::before{display:none}
+body.hand .map-stat.cum .stat-n{font-family:var(--font-title);font-weight:400}
+body.hand .stat-n,body.hand .kpi-row3 b,body.hand .kpi-mini b,body.hand .khi-num b,body.hand .ch-stat b{font-family:var(--font-title)!important;font-weight:400}
+/* 和作者们的对话框 → 手绘气泡尾 + 不规则圆角 */
+body.hand .bub .say{border-radius:4px 15px 5px 14px / 13px 5px 15px 6px;border:1.3px solid var(--hc2);box-shadow:none;transform:rotate(-.35deg)}
+body.hand .bub:nth-child(even) .say{transform:rotate(.4deg)}
+body.hand .bub .ava{border-radius:52% 48% 54% 46% / 47% 53% 46% 54%;border:1.3px solid var(--hc2)}
+/* 那些特别的书 ①② → 手绘圈 */
+body.hand .zf-lx-n{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:51% 49% 53% 47% / 48% 52% 47% 53%;border:1.4px solid var(--accent-d);font-family:var(--font-title)!important;font-size:13px;line-height:1;transform:rotate(-6deg)}
+/* 06 等章节号与标题同一行：允许标题换行但不掉行 */
+body.hand .rpt-chap{align-items:center;flex-wrap:nowrap}
+body.hand .rpt-chap .tt{white-space:nowrap;line-height:1.3;overflow:hidden;text-overflow:ellipsis}
+/* 06「四季各有偏爱的书」：圈号与标题同一行。不用 !important——足迹页要靠 switchYrPane 的 display:none 隐藏，
+   洞察页由 switchYrPane 显式设 flex，此处只补手绘对齐细节。 */
+body.hand #ins-chap-season{align-items:center;gap:10px}
+body.hand #ins-chap-season .no{flex:none}
+body.hand #ins-chap-season .rule{flex:1;min-width:12px}
+/* 阅读护照整卡（隐者外框）→ 手绘纸框 */
+body.hand .bk-cover{border:1.8px solid var(--hc2)!important;border-radius:26px 12px 30px 16px / 16px 28px 12px 25px!important;box-shadow:none!important}
+/* 段位横向进度条 → 手绘 */
+body.hand .bk2-prog,body.hand .bk2-bar,body.hand .ae-prog,body.hand .ac-bar,body.hand .pc-nc-body em{border-radius:9px 5px 10px 6px / 6px 10px 5px 9px!important;border:1px solid color-mix(in srgb,var(--line) 70%,transparent);height:6px!important;box-shadow:none}
+body.hand .bk2-prog i,body.hand .bk2-bar i,body.hand .ae-prog i,body.hand .ac-bar i,body.hand .pc-nc-body em i{border-radius:8px 4px 9px 5px / 5px 9px 4px 8px}
+/* 段位弹窗展开后：日期文字与左侧圆点同一水平中心（原来圆点 top:16px 偏低） */
+body.hand .ac-sheet .tl-node{top:5px}
+body.hand .ac-sheet .tl-date{line-height:16px}
+/* 手账贴纸卡展开后不额外加框（猫头鹰棚屋/奖杯陈列室同理） */
+body.hand .room .jr-st,body.hand .ac-sheet .jr-st{border:0!important;box-shadow:none!important;background:transparent!important}
+/* 明信片点击后 = 手账卡：浅色实线纸框，无虚线、无阴影 */
+body.hand .pc-viewer .pc-card{border:2px solid var(--hc2);border-radius:8px 16px 9px 18px / 16px 8px 18px 9px;box-shadow:none}
+body.hand .pc-viewer .pc-frame{border:1px solid var(--hc2);border-radius:6px 12px 7px 10px / 11px 6px 10px 8px;box-shadow:none;background:var(--hand-paper)}
+body.hand .pc-viewer .pc-frame::after{display:none}
+/* 关闭键：移到卡片外右上角做手绘圆贴纸，不再压住明信片图与邮戳 */
+body.hand .pc-close{right:-13px;top:-13px;width:34px;height:34px;border:1.6px solid var(--hc2);border-radius:52% 48% 51% 49% / 49% 52% 48% 51%;background:var(--paper);color:var(--ink);box-shadow:none;z-index:8;font-family:var(--font-title)!important;font-size:19px}
+/* 猫头鹰棚屋 / 奖杯陈列室展开后：明信片与文案不再额外加框 */
+body.hand .room .pc-sticker,body.hand .room .pc-frame,body.hand .room .tl-card,body.hand .room .dom-acc-body .dom-why{border:0!important;box-shadow:none!important;background:transparent!important}
+
+/* ===== R38 手绘补漏（12-13，与 index.html 内联同步）===== */
+body.hand{--handbar:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='12' viewBox='0 0 900 12' preserveAspectRatio='none'%3E%3Cpath d='M0 3 C60 1 120 5 180 3 S300 5 360 3 S480 5 540 3 S660 5 720 3 S840 5 900 3 L900 9 C840 11 780 7 720 9 S600 7 540 9 S420 7 360 9 S240 7 180 9 S60 7 0 9 Z' fill='%23000'/%3E%3C/svg%3E")}
+body.hand .hn-bar,body.hand .rc-mbar,body.hand .ac-topbar,body.hand .ac-bar,body.hand .bk2-prog,body.hand .bk2-bar,body.hand .ae-prog{
+  background:var(--line)!important;border:0!important;box-shadow:none!important;border-radius:0!important;
+  height:10px!important;overflow:hidden!important;
+  -webkit-mask-image:var(--handbar);mask-image:var(--handbar);
+  -webkit-mask-size:100% 100%;mask-size:100% 100%;
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  -webkit-mask-position:left center;mask-position:left center
+}
+body.hand .hn-fill,body.hand .rc-mbar i,body.hand .ac-topbar i,body.hand .ac-bar i,body.hand .bk2-prog i,body.hand .bk2-bar i,body.hand .ae-prog i{
+  background:var(--accent-d)!important;border-radius:0!important;height:100%!important;border:0!important
+}
+body.hand .hn-dot{border:0!important;box-shadow:none!important}
+/* 按钮不要双层框：白色滑块去掉自身描边与第二层伪描边；胶囊去光晕 */
+body.hand .path-seg-thumb,body.hand .yr-seg-thumb,body.hand .map-seg-thumb,body.hand .rev-seg-thumb{border:0!important}
+body.hand .path-seg-thumb::after,body.hand .yr-seg-thumb::after,body.hand .map-seg-thumb::after,body.hand .rev-seg-thumb::after{display:none!important}
+body.hand .chip,body.hand .chip.on,body.hand .seg-b,body.hand .mon-tab,body.hand .yr-tab,body.hand .tog{box-shadow:none!important}
+/* 导读展开推荐的大框 */
+body.hand .dom-acc-panel{
+  border:1.4px solid var(--hc2)!important;
+  border-radius:20px 11px 22px 13px / 13px 21px 11px 19px!important;
+  background:var(--hand-paper)!important;box-shadow:none!important
+}
+/* 这个月的书 */
+body.hand #monPanel .mon-head,body.hand .mon-qstage,body.hand .mon-shelf{
+  border:1.4px solid var(--hc2)!important;
+  border-radius:18px 10px 20px 12px / 12px 19px 10px 17px!important;
+  box-shadow:none!important
+}
+body.hand .mon-shelf{background:var(--line)}
+/* 架上与心上 40/8.9 外框 */
+body.hand .rc-total{
+  border:1.5px solid var(--hc2)!important;
+  border-radius:22px 12px 24px 14px / 14px 22px 12px 20px!important;
+  background:var(--hand-paper)!important;box-shadow:none!important
+}
+
+/* ===== R39 手绘补漏（12-13）===== */
+/* 1) 推荐阅读标题右侧横线 → 手绘波浪细线 */
+body.hand{--handrule:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='6' viewBox='0 0 600 6' preserveAspectRatio='none'%3E%3Cpath d='M0 3 C60 1.5 120 4.5 180 3 S300 4.5 360 3 S480 4.5 540 3 S600 4 600 3' fill='none' stroke='%23000' stroke-width='2.2'/%3E%3C/svg%3E")}
+body.hand .path-rec-hd::after,body.hand .dom-path-hd::after{
+  background:var(--hc2)!important;height:2.4px!important;
+  -webkit-mask-image:var(--handrule);mask-image:var(--handrule);
+  -webkit-mask-size:100% 100%;mask-size:100% 100%;
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat
+}
+/* 2) 进度条两端圆润 */
+body.hand .hn-bar,body.hand .rc-mbar,body.hand .ac-topbar,body.hand .ac-bar,body.hand .bk2-prog,body.hand .bk2-bar,body.hand .ae-prog{border-radius:6px!important}
+/* 3) 首页轮播下方的点 → 与进度条同款手绘波浪笔触 */
+body.hand{--handdot:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='10' viewBox='0 0 40 10' preserveAspectRatio='none'%3E%3Cpath d='M0 2.6 C8 1 14 4 20 2.6 S32 4 40 2.6 L40 7.4 C32 9 26 6 20 7.4 S8 6 0 7.4 Z' fill='%23000'/%3E%3C/svg%3E")}
+body.hand .hn-dot{
+  border:0!important;box-shadow:none!important;border-radius:0!important;
+  width:9px!important;height:8px!important;
+  -webkit-mask-image:var(--handdot);mask-image:var(--handdot);
+  -webkit-mask-size:100% 100%;mask-size:100% 100%;
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat
+}
+body.hand .hn-dot.on{width:18px!important}
+
+/* ===== R40 手绘补漏（12-13）===== */
+/* 1) 首页轮播点回到「点」的形态：手绘墨点 */
+body.hand{--handdot:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' preserveAspectRatio='none'%3E%3Cpath d='M12 2 C15.4 1.5 18.2 3.8 19.8 6.6 C21.5 9.6 22.1 13 20.6 16.1 C19.2 19.2 16.1 21.6 12.7 21.8 C9.2 22 5.8 20.2 4 17.1 C2.2 14 2.4 10.3 4.6 7.4 C6.3 5.1 9 2.5 12 2 Z' fill='%23000'/%3E%3C/svg%3E")}
+body.hand .hn-dot{width:5px!important;height:5px!important;border-radius:0!important}
+/* 选中的点：与进度条同款的均匀短段（两端圆头、中间仅轻微手抖），不是椭圆 */
+body.hand{--handdot-on:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='18' viewBox='0 0 32 18' preserveAspectRatio='none'%3E%3Cpath d='M9 2.4 C4.5 2 2 5.2 2 9 C2 12.8 4.5 15.9 9 15.6 C14 15.2 18 16.2 23 15.6 C27.5 15.9 30 12.8 30 9 C30 5.2 27.5 2 23 2.4 C18 2.9 14 1.9 9 2.4 Z' fill='%23000'/%3E%3C/svg%3E")}
+body.hand .hn-dot.on{width:13px!important;height:5px!important;-webkit-mask-image:var(--handdot-on);mask-image:var(--handdot-on)}
+/* 2) 进度条两端圆润：波浪带两端收成半圆头 */
+body.hand{--handbar:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='12' viewBox='0 0 900 12' preserveAspectRatio='none'%3E%3Cpath d='M12 3 C60 2 120 4 180 3 S300 4 360 3 S480 4 540 3 S660 4 720 3 S840 4 888 3 C896 3 900 4.5 900 6 C900 7.5 896 9 888 9 C840 10 780 8 720 9 S600 8 540 9 S420 8 360 9 S240 8 180 9 S72 8 12 9 C4 9 0 7.5 0 6 C0 4.5 4 3 12 3 Z' fill='%23000'/%3E%3C/svg%3E")}
+/* 3) 首页 447/40/294 三列等宽居中，竖线落在等分点 */
+body.hand .ch-stat{flex:1 1 0!important;min-width:0!important;text-align:center!important;padding:0 6px!important}
+body.hand .ch-stat b,body.hand .ch-stat span{text-align:center!important}
+body.hand .ch-stat:not(:first-child)::before{left:0!important}
+
+/* 12-15 书架完成度双视图 · 手绘化 */
+body.hand .rc-viz-switch{border-radius:11px 5px 12px 6px / 6px 11px 5px 10px;border-width:1.4px;border-color:var(--hc2)}
+body.hand .rcvs-b{border-radius:8px 3px 9px 4px / 4px 8px 3px 7px}
+body.hand .rcvs-b.on{border-radius:8px 3px 9px 4px / 4px 8px 3px 7px}
+body.hand .shr-svg .shr-bg{stroke-dasharray:2 6;stroke:var(--line)}
+body.hand .shr-svg .shr-fg{stroke-linecap:round}
+body.hand .shr-svg .shr-ctr{font-family:var(--font-title);font-weight:500}
+body.hand .shr-svg .shr-sub{font-family:var(--font-title)}
+body.hand .shr-legend{font-family:var(--font-title)}
+body.hand .rc-stack{border-radius:12px 5px 13px 6px / 6px 12px 5px 11px}
+body.hand .rcs-seg{border-right-color:var(--hand-paper)}
+body.hand .rcs-seg>i{border-radius:6px 2px 7px 3px / 3px 6px 2px 5px}
+/* 12-15 单层矩形树图手绘化：铅笔勾边、淡色块、手写体 */
+body.hand .gsh-svg{filter:none}
+body.hand .gsh-box{fill:var(--bin);fill-opacity:.09;stroke:var(--hand-paper,#fbf6ea);stroke-width:2.5;stroke-dasharray:none}
+body.hand .gsh-fill{fill-opacity:.5}
+body.hand .gsh-name,body.hand .gsh-num,body.hand .gsh-cnt{font-family:var(--font-title)}
+body.hand .gsh-num{font-weight:500}
+
+/* 12-14 补漏：选书页大筛选框 / 隐藏提示 / 搜索 / 顶部五胶囊，手绘化并去阴影 */
+body.hand .filters{
+  border:2px solid var(--hc2)!important;
+  border-radius:24px 9px 27px 11px / 11px 23px 10px 25px!important;
+  box-shadow:none!important
+}
+body.hand .hidden-hint{
+  border:1.6px solid var(--hc2)!important;
+  border-radius:14px 5px 16px 6px / 6px 14px 5px 15px!important;
+  background:var(--soft)!important;box-shadow:none!important
+}
+body.hand .search,body.hand .search.open,body.hand .search:focus-within{
+  border:1.1px solid var(--line)!important;
+  border-radius:13px 4px 14px 5px / 5px 13px 4px 12px!important;
+  box-shadow:none!important
+}
+body.hand .search:not(.open){transform:rotate(-2deg)}
+body.hand .search.open{transform:none}
+body.hand .tab{border-radius:15px 5px 16px 6px / 6px 14px 5px 15px!important}
+body.hand .tab.on{background:var(--soft)!important;border:1.2px solid var(--hc2)!important;box-shadow:none!important}
+/* 选中项下面那一小段高亮线 → 手绘笔触（不画整条底栏线） */
+body.hand:not(.theme-spring):not(.theme-summer):not(.theme-autumn):not(.theme-winter){--handtabline:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='6' viewBox='0 0 60 6'%3E%3Cpath d='M1 3.6 C12 2.1 22 4.5 32 3 C42 1.8 52 4.2 59 2.9' fill='none' stroke='%23000' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E")}
+body.hand .tab::after{
+  bottom:2px;height:5px;border-radius:0;background-color:var(--accent);
+  -webkit-mask-image:var(--handtabline,var(--handline));mask-image:var(--handtabline,var(--handline));
+  -webkit-mask-size:60px 6px;mask-size:60px 6px;
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;transform:translateX(-50%) rotate(-.5deg)
+}
+/* 导读拓展：选中高亮短线与原底线用同一条手绘笔触、同一高度和落点，压线不飘 */
+body.hand .appt-tab.on::after{
+  height:6px!important;bottom:0!important;left:0!important;right:0!important;
+  background-color:var(--accent)!important;
+  -webkit-mask-image:var(--handline)!important;mask-image:var(--handline)!important;
+  -webkit-mask-size:240px 8px!important;mask-size:240px 8px!important;
+  -webkit-mask-repeat:repeat-x!important;mask-repeat:repeat-x!important
+}
+
+/* 左上角头像：和成就页猫头像同一枚不规则手绘圆，略放大到 34px 与搜索/菜单齐平 */
+body.hand .avatar{
+  width:34px!important;height:34px!important;
+  border:1.6px solid var(--hc2)!important;
+  box-shadow:none!important;
+  border-radius:48% 52% 46% 54% / 54% 46% 52% 48%!important
+}
+body.hand .avatar img{border-radius:48% 52% 46% 54% / 54% 46% 52% 48%!important}
+body.hand .avatar:hover{box-shadow:none!important}
+
+
+/* 12-14 导读合并五选项 → 手绘字体 + 选中短线改手绘笔触 */
+body.hand .guide5{background:color-mix(in srgb,var(--hc1) 26%,var(--hand-paper))!important;
+  border:1.3px solid var(--hc2)!important;border-radius:var(--hand-page-r)!important;box-shadow:none!important}
+body.hand .guide5-btn{font-family:var(--font-title)!important;font-weight:400}
+body.hand .guide5-btn.on{color:var(--ink)!important;font-weight:400!important}
+body.hand .guide5-ink{bottom:0;transition:transform 340ms cubic-bezier(.22,.7,.25,1)}
+body.hand .guide5-ink::after{height:5px;bottom:0;left:16%;right:16%;border-radius:0;background-color:var(--accent);
+  -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='6' viewBox='0 0 80 6'%3E%3Cpath d='M0 3.4C14 2.6 28 4.2 42 3.2S66 4 80 3.3' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");
+  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='6' viewBox='0 0 80 6'%3E%3Cpath d='M0 3.4C14 2.6 28 4.2 42 3.2S66 4 80 3.3' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-size:100% 6px;mask-size:100% 6px}
+
+/* 12-14 分析页目录条+进度线 → 手绘化 */
+body.hand .map-chapnav{background:transparent}
+body.hand .map-chapnav.seg-fixed{border-radius:var(--hand-page-r);border:1.2px solid var(--hc2)}
+body.hand .mcn-chip{font-family:var(--font-title)!important;font-weight:400}
+body.hand .mcn-chip.on::after{height:5px;border-radius:0;background-color:var(--accent);
+  -webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='30' viewBox='0 0 8 30'%3E%3Cpath d='M2 1C5 8 1 15 4 22S3 28 3 29' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");
+  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='30' viewBox='0 0 8 30'%3E%3Cpath d='M2 1C5 8 1 15 4 22S3 28 3 29' fill='none' stroke='%23000' stroke-width='2'/%3E%3C/svg%3E");
+  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-size:100% 100%;mask-size:100% 100%}
+body.hand .map-progress{background:color-mix(in srgb,var(--line) 60%,transparent);border-radius:3px}
+body.hand .map-progress i{border-radius:3px}
+
+/* 12-14 年份双屏滑杆 → 手绘化：胶囊改不规则圆角、去阴影、滑块用波浪笔触 */
+body.hand .rpt-chap .ysbar{border-radius:14px 11px 15px 12px/12px 15px 11px 14px;border:1px solid var(--hc2)}
+body.hand .ysb-thumb{border-radius:12px 9px 13px 10px/10px 13px 9px 12px}
+body.hand .ysb-tab.on{color:var(--ink)}
+body.hand .ysb-menu{border-radius:12px 9px 13px 10px/10px 13px 9px 12px;box-shadow:none;border:1.2px solid var(--hc2)}
+/* 12-16 弹层字号固定：不再被 handFontScale 动态放大/还原，杜绝 12↔13 忽大忽小 */
+body.hand .ymenu-it{font-size:13px}
+body.hand .ymenu-it .yc{font-size:11px}
+body.hand .ymenu-hd{font-size:11px}
+
+/* 12-14 图在框内滑（手绘）：外框用铅笔边+手绘纸角，滑动卡去壳去旋转 */
+body.hand .yslide-view{border:1.8px solid var(--hc2);border-radius:var(--hand-r2);box-shadow:none}
+body.hand .yslide-view .yslide-pane .sb-card,
+body.hand .yslide-view .yslide-pane .ins-card{border:0!important;background-image:none!important;transform:none!important;border-radius:0!important}
+/* 12-17 拆卡：手绘主题下柱状图/热力图也各自成卡，豁免去壳；外框透明 */
+body.hand .yslide-view .yslide-pane .sb-card.hero-chart,
+body.hand .yslide-view .yslide-pane .sb-card.heat-card{
+  border:1.8px solid var(--hc2)!important;border-radius:var(--hand-r)!important;background:var(--card)!important;padding:17px 18px!important;transform:none!important;
+}
+body.hand #yslide-01.yslide-view{border:0;background:transparent;border-radius:0}
+
+/* 12-15 手绘常驻动画在切屏拖动时暂停，降低真机合成压力 */
+body.ys-busy .mc-svg .drift,
+body.ys-busy .mc-svg .sway,
+body.ys-busy .mc-svg .buzz,
+body.ys-busy .mc-svg .steam,
+body.ys-busy .mc-svg .fall,
+body.ys-busy .mc-svg .flick,
+body.ys-busy .mc-svg .turn{animation-play-state:paused!important}
+/* 12-16 翻页滑动期间同样暂停，否则每帧重绘手绘 SVG 导致滑入卡顿 */
+body.ys-flipping .mc-svg .drift,
+body.ys-flipping .mc-svg .sway,
+body.ys-flipping .mc-svg .buzz,
+body.ys-flipping .mc-svg .steam,
+body.ys-flipping .mc-svg .fall,
+body.ys-flipping .mc-svg .flick,
+body.ys-flipping .mc-svg .turn{animation-play-state:paused!important}
+
+/* 12-19：手绘主题下「阅读速度」四格的 字/分·N本 也用手绘体。
+   app.css 的 .ap-v small 写了 LXGWWenKai 楷体(0,1,1)，:where(0,0,0) 压不住，
+   故这里用同级类选择器后置覆盖。数字去掉 tabular-nums 保住手绘质感。 */
+body.hand .ap-v,
+body.hand .ap-v small,
+body.hand .ap-k,
+body.hand .ap-why,
+body.hand .sp-ap-hd{font-family:var(--font-title);font-weight:400;font-variant-numeric:normal;letter-spacing:.3px}
+
+/* 12-22：地图世界/国内滑块太规整——末尾覆盖（盖掉前面 border:0!important 与 ::after 描边）。
+   加手绘淡描边 + 不对称圆角画歪，和导航/其他手绘按钮同一套笔触；位移仍走 left，不碰 transform。 */
+body.hand .map-seg-thumb{
+  border:1.4px solid var(--hc2)!important;
+  border-radius:14px 8px 13px 10px / 10px 14px 9px 13px!important;
+  background:var(--card)!important;
+  box-shadow:1px 1px 0 color-mix(in srgb,var(--hc2) 26%,transparent)!important
+}
